@@ -201,6 +201,28 @@ export type Database = {
           },
         ]
       }
+      aura_streaks: {
+        Row: {
+          last_day: string | null
+          streak: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          last_day?: string | null
+          streak?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          last_day?: string | null
+          streak?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       brand_campaigns: {
         Row: {
           brand_name: string
@@ -449,6 +471,7 @@ export type Database = {
       }
       chat_messages: {
         Row: {
+          attachment: Json | null
           body: string | null
           chat_id: string
           created_at: string
@@ -462,6 +485,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attachment?: Json | null
           body?: string | null
           chat_id: string
           created_at?: string
@@ -474,6 +498,7 @@ export type Database = {
           sender_id: string
         }
         Update: {
+          attachment?: Json | null
           body?: string | null
           chat_id?: string
           created_at?: string
@@ -522,6 +547,45 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "chat_participants_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_preferences: {
+        Row: {
+          archived: boolean
+          chat_id: string
+          cleared_at: string | null
+          muted: boolean
+          pinned_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived?: boolean
+          chat_id: string
+          cleared_at?: string | null
+          muted?: boolean
+          pinned_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          archived?: boolean
+          chat_id?: string
+          cleared_at?: string | null
+          muted?: boolean
+          pinned_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_preferences_chat_id_fkey"
             columns: ["chat_id"]
             isOneToOne: false
             referencedRelation: "chats"
@@ -1105,6 +1169,39 @@ export type Database = {
         }
         Relationships: []
       }
+      post_comments: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          post_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_comments_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "vibe_feed"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -1439,6 +1536,37 @@ export type Database = {
         }
         Relationships: []
       }
+      rewarded_ad_views: {
+        Row: {
+          claimed_at: string | null
+          id: string
+          started_at: string
+          target_id: string
+          target_kind: string
+          tier: number
+          viewer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_at?: string | null
+          id?: string
+          started_at?: string
+          target_id: string
+          target_kind: string
+          tier: number
+          viewer_id: string
+        }
+        Update: {
+          claimed_at?: string | null
+          id?: string
+          started_at?: string
+          target_id?: string
+          target_kind?: string
+          tier?: number
+          viewer_id?: string
+        }
+        Relationships: []
+      }
       scans: {
         Row: {
           created_at: string
@@ -1621,6 +1749,49 @@ export type Database = {
           },
         ]
       }
+      sponsored_vibes: {
+        Row: {
+          body: string
+          brand_avatar_url: string | null
+          brand_name: string
+          created_at: string
+          cta_label: string | null
+          cta_url: string | null
+          ends_at: string | null
+          id: string
+          image_url: string | null
+          is_active: boolean
+          starts_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          brand_avatar_url?: string | null
+          brand_name: string
+          created_at?: string
+          cta_label?: string | null
+          cta_url?: string | null
+          ends_at?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+          starts_at?: string | null
+        }
+        Update: {
+          body?: string
+          brand_avatar_url?: string | null
+          brand_name?: string
+          created_at?: string
+          cta_label?: string | null
+          cta_url?: string | null
+          ends_at?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+          starts_at?: string | null
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           cancel_at_period_end: boolean
@@ -1667,6 +1838,37 @@ export type Database = {
           state?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      unlocked_hints: {
+        Row: {
+          created_at: string
+          id: string
+          source: string
+          target_id: string
+          target_kind: string
+          tier: number
+          viewer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          source: string
+          target_id: string
+          target_kind: string
+          tier: number
+          viewer_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          source?: string
+          target_id?: string
+          target_kind?: string
+          tier?: number
+          viewer_id?: string
         }
         Relationships: []
       }
@@ -1886,6 +2088,7 @@ export type Database = {
           media_bucket: string | null
           media_path: string | null
           moderation_state: string
+          public_author_id: string | null
           video_url: string | null
         }
         ComputedFields: never
@@ -1899,6 +2102,7 @@ export type Database = {
           media_bucket?: string | null
           media_path?: string | null
           moderation_state?: string
+          public_author_id?: never
           video_url?: string | null
         }
         Update: {
@@ -1911,6 +2115,7 @@ export type Database = {
           media_bucket?: string | null
           media_path?: string | null
           moderation_state?: string
+          public_author_id?: never
           video_url?: string | null
         }
         Relationships: []
@@ -1952,7 +2157,9 @@ export type Database = {
     }
     Functions: {
       block_secret_sender: { Args: { _message_id: string }; Returns: undefined }
+      bump_aura_streak: { Args: { _day: string }; Returns: number }
       can_read_secret_reply: { Args: { _message_id: string }; Returns: boolean }
+      claim_rewarded_ad: { Args: { _view: string }; Returns: undefined }
       contains_blocked_words: { Args: { _text: string }; Returns: boolean }
       feed_reaction_counts: {
         Args: { _post_ids: string[] }
@@ -1969,12 +2176,25 @@ export type Database = {
         }
         Returns: boolean
       }
+      hint_sender: { Args: { _kind: string; _target: string }; Returns: string }
       is_chat_member: {
         Args: { _chat_id: string; _user_id: string }
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       mark_chat_read: { Args: { _chat_id: string }; Returns: undefined }
+      profile_posts: {
+        Args: { _user_id: string }
+        Returns: {
+          body: string
+          created_at: string
+          id: string
+          image_url: string
+          media_bucket: string
+          media_path: string
+          video_url: string
+        }[]
+      }
       reel_comment_counts: {
         Args: { _reel_ids: string[] }
         Returns: {
@@ -1997,7 +2217,12 @@ export type Database = {
           reel_id: string
         }[]
       }
+      reveal_hints: { Args: { _kind: string; _target: string }; Returns: Json }
       start_direct_chat: { Args: { _username: string }; Returns: string }
+      start_rewarded_ad: {
+        Args: { _kind: string; _target: string; _tier: number }
+        Returns: string
+      }
       vibe_list: {
         Args: { _kind: string; _user_id: string }
         Returns: {

@@ -6,11 +6,12 @@ import { ChatAvatar } from "./ChatAvatar";
 import { supabase } from "@/integrations/supabase/client";
 import { startDirectChat } from "@/lib/social";
 import { Button } from "@/components/ui/button";
+import type { ReelAttachment } from "@/lib/chat-attachments";
 
-type Friend = { id: string; username: string; avatar_url: string | null; display_name: string };
+export type Friend = { id: string; username: string; avatar_url: string | null; display_name: string };
 
 /** People I vibe with, for 1-tap in-app sharing. Follow rows are readable only by their owner. */
-function useShareFriends(userId?: string) {
+export function useShareFriends(userId?: string) {
   return useQuery({
     queryKey: ["share-friends", userId],
     enabled: !!userId,
@@ -27,7 +28,16 @@ function useShareFriends(userId?: string) {
   });
 }
 
+/** Build the structured Reel card sent in DMs (never a raw link). */
+async function reelAttachment(reelId: string): Promise<ReelAttachment | null> {
+  const { data, error } = await supabase.from("reels").select("id,caption,video_url,creator_id").eq("id", reelId).maybeSingle();
+  if (error || !data) return null;
+  const { data: creator } = await supabase.from("profiles").select("username,avatar_url").eq("id", data.creator_id).maybeSingle();
+  return { type: "reel", reel_id: data.id, video_url: data.video_url && /^https:\/\//.test(data.video_url) ? data.video_url : null, caption: data.caption.slice(0, 200), creator_username: creator?.username ?? "creator", creator_avatar: creator?.avatar_url ?? null };
+}
+
 type Props = {
+  reelId?: string | undefined;
   open: boolean;
   link: string;
   userId?: string | undefined;
@@ -39,7 +49,7 @@ type Props = {
   onShared: (channel: string) => void;
 };
 
-export function ReelShareSheet({ open, link, userId, canSave, saving, onClose, onSave, onStatus, onShared }: Props) {
+export function ReelShareSheet({ reelId, open, link, userId, canSave, saving, onClose, onSave, onStatus, onShared }: Props) {
   const friends = useShareFriends(open ? userId : undefined);
   const [sent, setSent] = useState<Record<string, "sending" | "sent">>({});
 
@@ -48,7 +58,9 @@ export function ReelShareSheet({ open, link, userId, canSave, saving, onClose, o
     setSent(s => ({ ...s, [friend.id]: "sending" }));
     const chat = await startDirectChat(friend.username);
     if ("error" in chat) { setSent(s => { const n = { ...s }; delete n[friend.id]; return n; }); onStatus("Not sent", chat.error); return; }
-    const { error } = await supabase.from("chat_messages").insert({ chat_id: chat.chatId, sender_id: userId, body: `Check out this Reel 🎬 ${link}` });
+    const attachment = reelId ? await reelAttachment(reelId) : null;
+    if (!attachment) { setSent(s => { const n = { ...s }; delete n[friend.id]; return n; }); onStatus("Not sent", "This Reel isn't available to share."); return; }
+    const { error } = await supabase.from("chat_messages").insert({ chat_id: chat.chatId, sender_id: userId, body: null, attachment });
     if (error) { setSent(s => { const n = { ...s }; delete n[friend.id]; return n; }); onStatus("Not sent", "The Reel couldn't be sent. Try again."); return; }
     setSent(s => ({ ...s, [friend.id]: "sent" }));
     onShared("dm");

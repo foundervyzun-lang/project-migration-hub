@@ -44,3 +44,16 @@ describe("daily Aura ritual", () => {
     expect(palette.map((c) => c.name)).toEqual(["Stellar Gold", "Mythic Violet", "Neon Aqua", "Cosmic Rose"]);
   });
 });
+
+import { getLiveVibe as liveVibe, formatShiftCountdown } from "@/lib/aura-daily";
+describe("daily aura shift", () => {
+  it("gives a new title or palette across days but the same card all day", () => {
+    const a = liveVibe("card", 70, "2026-12-05");
+    expect(liveVibe("card", 70, "2026-12-05")).toEqual(a);
+    const days = ["06", "07", "08", "09", "10"].map(d => liveVibe("card", 70, `2026-12-${d}`));
+    expect(days.some(v => v.title !== a.title || v.paletteShift !== a.paletteShift)).toBe(true);
+  });
+  it("formats the countdown as hours and minutes", () => {
+    expect(formatShiftCountdown((5 * 60 + 7) * 60_000)).toBe("05h 07m");
+  });
+});

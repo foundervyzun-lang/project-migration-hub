@@ -37,6 +37,8 @@ import { SafetyMenu } from "@/components/vyzun/SafetyMenu";
 import { useMyBlocks } from "@/lib/safety-actions";
 import { BackButton } from "@/components/vyzun/BackButton";
 import { VibeListSheet, type VibeKind } from "@/components/vyzun/VibeListSheet";
+import { useProfilePosts, type ProfilePost } from "@/lib/profile-posts";
+import { PostViewer } from "@/components/vyzun/PostViewer";
 
 export const Route = createFileRoute("/profile")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -90,6 +92,8 @@ function ProfilePage() {
   const blocks = useMyBlocks(session?.user.id);
   const isBlocked = !isSelf && !!viewed?.id && !!blocks.data?.has(viewed.id);
   const reels = useCreatorReels(viewed?.id, isSelf && !!session);
+  const posts = useProfilePosts(viewed?.id);
+  const [openPost, setOpenPost] = useState<ProfilePost | null>(null);
   const [vibeList, setVibeList] = useState<VibeKind | null>(null);
   const photoInput = useRef<HTMLInputElement>(null);
   const [photo, setPhoto] = useState<File | null>(null);
@@ -249,7 +253,18 @@ function ProfilePage() {
           ))}
         </div>
 
-        {tab === "posts" && <div className="flex flex-col items-center gap-3 py-8 text-center"><MessageCircle className="h-8 w-8 text-cyan" /><p className="text-sm text-muted-foreground">{tr("profile.postsEmpty")}</p><Button asChild className="bg-gradient-vyzun"><Link to="/secrets" search={{}}>{tr("profile.openFeed")}</Link></Button></div>}
+        {tab === "posts" && !!posts.data?.length && (
+          <div className="mt-4 grid grid-cols-3 gap-1.5" role="list" aria-label="Posts">
+            {posts.data.map(post => (
+              <button key={post.id} role="listitem" type="button" onClick={() => setOpenPost(post)} aria-label={post.body ? `Open post: ${post.body.slice(0, 40)}` : "Open post"} className="glass-card relative aspect-square overflow-hidden rounded-xl p-0 text-left">
+                {post.image ? <img src={post.image} alt="" loading="lazy" className="h-full w-full object-cover" /> : post.video ? <video src={`${post.video}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover" /> : <span className="line-clamp-5 block break-words p-2.5 text-xs">{post.body}</span>}
+                {post.video && <Video className="absolute right-1.5 top-1.5 h-4 w-4 text-primary-foreground drop-shadow" />}
+              </button>
+            ))}
+          </div>
+        )}
+        {tab === "posts" && posts.isLoading && <div className="mt-4 grid grid-cols-3 gap-1.5">{[0,1,2].map(i => <span key={i} className="vz-shimmer aspect-square rounded-xl" />)}</div>}
+        {tab === "posts" && !posts.isLoading && !posts.data?.length && <div className="flex flex-col items-center gap-3 py-8 text-center"><MessageCircle className="h-8 w-8 text-cyan" /><p className="text-sm text-muted-foreground">{tr("profile.postsEmpty")}</p><Button asChild className="bg-gradient-vyzun"><Link to="/secrets" search={{ tab: "feed" }}>{tr("profile.openFeed")}</Link></Button></div>}
 
         {tab === "reels" && !!reels.data?.length && (
           <div className="mt-4 grid grid-cols-3 gap-1.5" role="list" aria-label="Reels">
@@ -310,6 +325,7 @@ function ProfilePage() {
       <PrimeSheet open={sheet === "prime"} onClose={() => setSheet(null)} />
       <ReelStudio open={studioOpen} onClose={() => setStudioOpen(false)} />
       <PaidActionSheet action={paid} onClose={() => setPaid(null)} />
+      <PostViewer post={openPost} author={viewedHandle} onClose={() => setOpenPost(null)} />
       <CreatorDashboardSheet open={sheet === "creator"} onClose={() => setSheet(null)} />
       <SettingsSheet
         open={sheet === "settings"}

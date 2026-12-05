@@ -44,7 +44,15 @@ export type AuraActivity = { scans: number; secrets: number; posts: number; shar
 
 export const NO_ACTIVITY: AuraActivity = { scans: 0, secrets: 0, posts: 0, sharedToday: false };
 
+export const DAILY_AURA_TITLES = [
+  "Neon Dreamer", "Midnight Muse", "Solar Rebel", "Velvet Storm", "Cosmic Flirt", "Quiet Thunder",
+  "Glitch Romantic", "Golden Hour Soul", "Electric Oracle", "Moonlit Maverick", "Main Character", "Chaos Angel",
+] as const;
+
 export type LiveVibe = {
+  title: string;
+  /** Rotates the card's palette order so the colors shift every day. */
+  paletteShift: number;
   score: number;
   prompt: string;
   stats: { creativity: number; depth: number; confidence: number; energy: number };
@@ -62,7 +70,10 @@ export function getLiveVibe(cardId: string, baseScore: number, day: string, acti
     const h = hash(`${cardId}:${day}:${i}`);
     return clamp(daily.score - 6 + (h % 13) + bonus, 40, 99);
   };
+  const seed = hash(`${cardId}:${day}:title`);
   return {
+    title: DAILY_AURA_TITLES[seed % DAILY_AURA_TITLES.length] ?? DAILY_AURA_TITLES[0],
+    paletteShift: seed % 4,
     score: clamp(daily.score + boost, 1, 99),
     prompt: daily.prompt,
     boost,
@@ -95,4 +106,10 @@ export function activeStreakCount(streak: AuraStreak | null, today: string) {
   const y = new Date(`${today}T00:00:00`);
   y.setDate(y.getDate() - 1);
   return streak.lastShareDay === today || streak.lastShareDay === localDayKey(y) ? streak.count : 0;
+}
+
+/** "12h 05m" until the next local midnight shift. */
+export function formatShiftCountdown(ms: number) {
+  const total = Math.max(0, Math.floor(ms / 60_000));
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}h ${String(total % 60).padStart(2, "0")}m`;
 }

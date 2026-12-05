@@ -66,7 +66,9 @@ export const blockReceivedSender = createServerFn({ method: "POST" }).middleware
       const { error } = await context.supabase.rpc("block_secret_sender", { _message_id: data.id });
       if (error) throw new Error("Sender could not be blocked. Message may no longer be available.");
     } else {
-      const { data: post } = await context.supabase.from("vibe_feed").select("author_id").eq("id", data.id).maybeSingle();
+      // The author column is not readable by members; look it up server-side and never return it.
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: post } = await supabaseAdmin.from("vibe_feed").select("author_id").eq("id", data.id).neq("moderation_state", "removed").maybeSingle();
       if (!post?.author_id || post.author_id === context.userId) throw new Error("Sender unavailable for blocking.");
       const { error } = await context.supabase.from("user_restrictions").insert({ user_id: context.userId, target_id: post.author_id, kind: "block" });
       if (error && error.code !== "23505") throw new Error("Sender could not be blocked.");

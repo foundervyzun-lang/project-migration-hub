@@ -60,7 +60,8 @@ export const AuraCardView = forwardRef<HTMLElement, Props>(function AuraCardView
   const rarity = rarityFor(live.score);
   const ultra = rarity === "Legendary" || rarity === "Mythic";
   const quote = card.lines[0] ?? card.headline;
-  const ring = Object.fromEntries(palette.slice(0, 4).map((p, i) => [`--p${i + 1}`, p.token])) as CSSProperties;
+  const shifted = [...palette.slice(live.paletteShift % Math.max(1, palette.length)), ...palette.slice(0, live.paletteShift % Math.max(1, palette.length))];
+  const ring = Object.fromEntries(shifted.slice(0, 4).map((p, i) => [`--p${i + 1}`, p.token])) as CSSProperties;
 
   // Pointer tilt-parallax with eased motion; idle sway is CSS.
   useEffect(() => {
@@ -138,7 +139,8 @@ export const AuraCardView = forwardRef<HTMLElement, Props>(function AuraCardView
 
                 <div className="relative mt-[4cqw] text-center">
                   <p className="aura-score font-display text-[17cqw] font-bold leading-[0.95]">{live.score}%</p>
-                  <p className="aura-headline mt-[1cqw] font-display text-[7.4cqw] font-bold leading-tight">{card.headline}</p>
+                  <p className="aura-headline mt-[1cqw] font-display text-[7.4cqw] font-bold leading-tight">{live.title}</p>
+                  <p className="mt-[0.6cqw] text-[3.4cqw] text-muted-foreground">{card.headline}</p>
                   <p className="mt-[1.2cqw] text-[3.3cqw] text-muted-foreground">24-Hour Live Vibe · Top {Math.max(1, 100 - live.score)}% · entertainment reading</p>
                 </div>
 

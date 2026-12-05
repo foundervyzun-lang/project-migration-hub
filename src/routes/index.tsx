@@ -124,7 +124,7 @@ function ScanPage() {
       if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
     };
   }, []);
-  const daily = useAuraDaily(state.profile.username);
+  const daily = useAuraDaily(state.profile.username, session?.user.id);
   const dailyCard = card ?? state.auraCards[0] ?? baseCard(state.profile.username);
   const [palette, setPalette] = useState<AuraColor[]>(DEFAULT_PALETTE);
   useEffect(() => {
@@ -186,6 +186,7 @@ function ScanPage() {
     setCard(next);
     setResultOpen(true);
     daily.markOpened();
+    daily.recordShare();
     setScanning(false);
     update((s) => ({
       auraCards: [next, ...s.auraCards].slice(0, 30),
@@ -215,6 +216,7 @@ function ScanPage() {
       setCard(next);
       setResultOpen(true);
       daily.markOpened();
+      daily.recordShare();
       setScanning(false);
       update((s) => ({
         auraCards: [next, ...s.auraCards].slice(0, 30),

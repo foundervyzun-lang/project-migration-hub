@@ -66,7 +66,7 @@ export function SecretCard({
       <p className="mt-3 text-[15px] leading-relaxed">{message.body}</p>
       <p className="mt-2 text-xs text-muted-foreground">Hint: {message.hint}</p>
 
-      <SuspenseReveals onPay={onPay} />
+      <SuspenseReveals kind="secret" targetId={message.id} onPay={onPay} />
 
       {message.reply && (
         <p className="mt-3 rounded-xl bg-gradient-vyzun px-3 py-2 text-sm text-primary-foreground">You: {message.reply}</p>

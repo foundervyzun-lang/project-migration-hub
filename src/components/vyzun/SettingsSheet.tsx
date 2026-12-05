@@ -240,6 +240,16 @@ export function SettingsSheet({ open, onClose, onOpenPrime, onOpenCreator }: Pro
     username: state.profile.username,
     bio: state.profile.bio,
   });
+  // Optional details revealed only through hint tiers someone unlocks on your anonymous messages.
+  const [hintDraft, setHintDraft] = useState({ major: "", zodiac: "", instagram: "", campus_zone: "" });
+  useEffect(() => {
+    if (!open || !session) return;
+    void supabase.from("profiles").select("metadata").eq("id", session.user.id).maybeSingle().then(({ data }) => {
+      const m = (data?.metadata ?? {}) as Record<string, unknown>;
+      const v = (k: string) => typeof m[k] === "string" ? (m[k] as string) : "";
+      setHintDraft({ major: v("major"), zodiac: v("zodiac"), instagram: v("instagram"), campus_zone: v("campus_zone") });
+    });
+  }, [open, session]);
   // Signed in: edit the real Cloud profile.
   useEffect(() => {
     if (open && cloud) setDraft({ displayName: cloud.display_name, username: cloud.username, bio: cloud.bio });
@@ -255,7 +265,11 @@ export function SettingsSheet({ open, onClose, onOpenPrime, onOpenCreator }: Pro
       setSavingProfile(true);
       const previous = cache.getQueryData(myProfileKey(session.user.id));
       cache.setQueryData(myProfileKey(session.user.id), (prev: typeof cloud) => prev ? { ...prev, display_name: displayName || username, username, bio } : prev);
-      const { error } = await supabase.from("profiles").update({ display_name: displayName || username, username, bio }).eq("id", session.user.id);
+      const hints = { major: hintDraft.major.trim().slice(0, 40), zodiac: hintDraft.zodiac.trim().slice(0, 20), instagram: hintDraft.instagram.trim().replace(/^@/, "").replace(/[^a-zA-Z0-9._]/g, "").slice(0, 30), campus_zone: hintDraft.campus_zone.trim().slice(0, 40) };
+      if (Object.values(hints).some(containsBlockedWords)) { setSavingProfile(false); setNotice(BLOCKED_WORDS_MESSAGE); return; }
+      const { data: current } = await supabase.from("profiles").select("metadata").eq("id", session.user.id).maybeSingle();
+      const metadata = { ...((current?.metadata ?? {}) as Record<string, unknown>), ...hints };
+      const { error } = await supabase.from("profiles").update({ display_name: displayName || username, username, bio, metadata }).eq("id", session.user.id);
       setSavingProfile(false);
       if (error) { cache.setQueryData(myProfileKey(session.user.id), previous); setNotice(error.code === "23505" ? "That username is taken." : safetyErrorMessage(error) ?? "Couldn't save your profile. Try again."); return; }
       void cache.invalidateQueries({ queryKey: ["public-profile"] });
@@ -403,6 +417,14 @@ export function SettingsSheet({ open, onClose, onOpenPrime, onOpenCreator }: Pro
               onChange={(v) => setDraft((d) => ({ ...d, bio: v }))}
               placeholder="Watch. Create. Vibe. Earn."
             />
+            {session && <fieldset className="space-y-2 rounded-xl border border-glass-border p-3">
+              <legend className="px-1 text-xs font-semibold">Secret hint details (optional)</legend>
+              <p className="text-[11px] text-muted-foreground">Only shown to people who unlock a hint on a secret you sent anonymously. Leave blank to keep it hidden.</p>
+              <Field label="Major / Department" value={hintDraft.major} onChange={(v) => setHintDraft(d => ({ ...d, major: v }))} placeholder="Computer Science" />
+              <Field label="Zodiac sign" value={hintDraft.zodiac} onChange={(v) => setHintDraft(d => ({ ...d, zodiac: v }))} placeholder="Leo" />
+              <Field label="Instagram (shown masked, e.g. @r****a)" prefix="@" value={hintDraft.instagram} onChange={(v) => setHintDraft(d => ({ ...d, instagram: v }))} />
+              <Field label="Campus zone / city" value={hintDraft.campus_zone} onChange={(v) => setHintDraft(d => ({ ...d, campus_zone: v }))} placeholder="North Campus" />
+            </fieldset>}
             <button
               onClick={() => void saveProfile()}
               disabled={savingProfile}

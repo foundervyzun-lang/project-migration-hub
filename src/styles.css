@@ -865,3 +865,9 @@ body:has(.studio-shell) nav[aria-label="Primary"], body:has(.vz-chat-thread) nav
 @media (prefers-reduced-motion: reduce) { .vz-pop, .rv-pill:active, .rv-pill[aria-pressed="true"], .rv-vinyl-spin { animation: none; } }
 
 .vibe-feed-item { content-visibility: auto; contain-intrinsic-size: auto 400px; }
+
+/* Chat rows open an action sheet on long-press; block the browser's text-selection callout. */
+@utility vz-no-select {
+  user-select: none;
+  -webkit-touch-callout: none;
+}

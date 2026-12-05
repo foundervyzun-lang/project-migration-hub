@@ -7,7 +7,15 @@ import { useVyzun, type AuraCard } from "@/lib/vyzun-store";
 import type { AuraActivity, LiveVibe } from "@/lib/aura-daily";
 import type { AuraColor } from "@/lib/aura-palette";
 import { downloadDataUrl, renderNodeToPng, shareImage } from "@/lib/aura-share";
-import { enableMorningReminder, type ReminderStatus } from "@/lib/use-aura-daily";
+import { enableMorningReminder, useShiftCountdown, type ReminderStatus } from "@/lib/use-aura-daily";
+import { formatShiftCountdown } from "@/lib/aura-daily";
+import { AuraSendSheet } from "./AuraSendSheet";
+import { useVyzunSession } from "@/hooks/use-vyzun-session";
+import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { moderateMessage } from "@/lib/message-safety.functions";
+import { containsBlockedWords, BLOCKED_WORDS_MESSAGE } from "@/lib/safety";
+import type { AuraAttachment } from "@/lib/chat-attachments";
 
 const BOOST: PaidAction = {
   title: "Boost Campus Aura Points",
@@ -44,6 +52,28 @@ export function AuraCardModal({
   const [story, setStory] = useState<Story | null>(null);
   const [paid, setPaid] = useState<PaidAction | null>(null);
   const [link, setLink] = useState("");
+  const { session } = useVyzunSession();
+  const left = useShiftCountdown();
+  const [sendOpen, setSendOpen] = useState(false);
+  const [mood, setMood] = useState("");
+  const [moodBusy, setMoodBusy] = useState(false);
+  const moderation = useServerFn(moderateMessage);
+  const challenge: AuraAttachment = { type: "aura", score: live.score, title: live.title, colors: [palette[live.paletteShift % Math.max(1, palette.length)]?.token ?? "#8b5cf6", palette[(live.paletteShift + 1) % Math.max(1, palette.length)]?.token ?? "#ec4899"], ...live.stats };
+  /** Answering today's Campus Mood posts anonymously to the Vibe Feed and keeps the 🔥 streak alive. */
+  async function answerMood() {
+    const answer = mood.trim().slice(0, 300);
+    if (!answer) return;
+    if (!session) { setNotice("Sign in to answer the Campus Mood."); return; }
+    if (containsBlockedWords(answer)) { setNotice(BLOCKED_WORDS_MESSAGE); return; }
+    setMoodBusy(true);
+    try {
+      const safe = await moderation({ data: { body: answer } });
+      if (!safe.allowed) { setNotice("Please keep it kind."); return; }
+      const { error } = await supabase.from("vibe_feed").insert({ author_id: session.user.id, body: `Campus Mood · ${live.prompt} — ${answer}`, is_anonymous: true, moderation_state: "clean" });
+      if (error) { setNotice("Your answer couldn't be posted."); return; }
+      onShared(); setMood(""); setNotice("Answer posted anonymously · 🔥 streak kept alive!");
+    } catch { setNotice("Safety checks are unavailable. Try again."); } finally { setMoodBusy(false); }
+  }
 
   useEffect(() => {
     setLink(`${window.location.origin}/?ref=${encodeURIComponent(username)}&aura=${encodeURIComponent(card.id)}`);
@@ -75,7 +105,7 @@ export function AuraCardModal({
     try {
       try { await navigator.clipboard?.writeText(link); } catch { /* clipboard optional */ }
       const result = await shareImage(story.blob, story.dataUrl, shareText, "vyzun-aura-story.png");
-      if (result === "shared") { onShared(); setNotice("Shared! Your Aura Flame grows when you share again tomorrow."); setStory(null); }
+      if (result === "shared") { onShared(); setNotice("Shared! Your 🔥 streak grows when you come back tomorrow."); setStory(null); }
       if (result === "downloaded") setNotice("Story image saved — add it to your Instagram or Snapchat story. Your link is copied for the link sticker.");
     } finally { setBusy(null); }
   }
@@ -124,7 +154,14 @@ export function AuraCardModal({
             <Download className="h-5 w-5" /> {busy === "save" ? "…" : "SAVE"}
           </button>
         </div>
-        <p className="mt-2.5 text-center text-sm font-medium">Beat my Aura ➔ <span className="aura-brand">VYZUN</span> · share daily to grow your 🔥 streak</p>
+        <Button onClick={() => setSendOpen(true)} className="bg-gradient-vyzun mt-3 h-12 w-full rounded-full font-semibold"><Send className="h-4 w-4" /> Beat my Aura ➔ Send to a friend</Button>
+        <p className="mt-2.5 text-center text-sm font-medium">🔥 {streak} day streak · scan, answer or share daily to grow it</p>
+        {left !== null && <p className="mt-1 text-center text-xs font-semibold text-cyan">⏳ Next Aura Shift in {formatShiftCountdown(left)}</p>}
+        <form onSubmit={e => { e.preventDefault(); void answerMood(); }} className="glass-card mt-4 p-3">
+          <label htmlFor="campus-mood" className="text-xs font-semibold text-magenta">Campus Mood · {live.prompt}</label>
+          <div className="mt-2 flex gap-2"><input id="campus-mood" value={mood} onChange={e => setMood(e.target.value.slice(0, 300))} placeholder="Your answer…" className="min-w-0 flex-1 rounded-xl border border-glass-border bg-transparent px-3 py-2 text-sm outline-none" /><Button type="submit" disabled={moodBusy || !mood.trim()} className="shrink-0">{moodBusy ? "…" : "Answer"}</Button></div>
+          <p className="mt-1.5 text-[11px] text-muted-foreground">Posts anonymously to the Vibe Feed.</p>
+        </form>
 
         <button onClick={() => setPaid(BOOST)} className="aura-cta-boost mt-4 flex h-14 w-full items-center justify-center gap-2.5 rounded-full font-display text-base font-semibold">
           <Zap className="h-5 w-5 text-cyan" /> $2.99 · Boost Campus Aura Points
@@ -170,6 +207,7 @@ export function AuraCardModal({
       )}
 
       <PaidActionSheet action={paid} onClose={() => setPaid(null)} />
+      <AuraSendSheet open={sendOpen} userId={session?.user.id} aura={challenge} onClose={() => setSendOpen(false)} onSent={() => { onShared(); }} />
     </div>
   );
 }

@@ -39,3 +39,7 @@ use the editor.
 - Anonymous secrets expose column-limited reads, and private chat creation/membership writes use only the authorized direct-chat RPC; row ownership alone must not reveal sender identities or admit strangers.
 - Raw video imports must decode a frame before upload and must not transcode; report unsupported formats instead of leaving a black player.
 - Files over 6 MiB use signed-token TUS uploads in 6 MiB chunks; smaller files use direct signed PUT, avoiding whole-file memory copies and app-server transfer.
+- `vibe_feed.author_id` is not readable by clients; read `public_author_id` (null when anonymous) and look up real authors only in security-definer SQL or server code; anonymous media goes under `anon/` paths. Why: anonymity must hold against inspecting network traffic.
+- Hint unlocks are written only by server-side SQL (`claim_rewarded_ad`, future payment webhooks) into `unlocked_hints`; `reveal_hints` returns only unlocked tier fields. Why: unlocks must not be forgeable on the device.
+- In-app content shared to DMs uses `chat_messages.attachment` JSON parsed with `parseAttachment`, never raw URLs in `body`. Why: safe, playable cards and expiring media links are re-signed on render.
+- Per-person chat state (mute/pin/archive/delete) lives in `chat_preferences`; delete sets `cleared_at` instead of leaving the chat. Why: others keep the chat and new messages can still arrive.

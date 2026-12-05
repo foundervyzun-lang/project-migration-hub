@@ -1,8 +1,10 @@
-import { MORNING_RITUAL_TEXT } from "@/lib/use-aura-daily";
+import { MORNING_RITUAL_TEXT, useShiftCountdown } from "@/lib/use-aura-daily";
+import { formatShiftCountdown } from "@/lib/aura-daily";
 import { useT } from "@/lib/vyzun-store";
 
 export function DailyAuraBanner({ streak, prompt, fresh, onOpen }: { streak: number; prompt: string; fresh: boolean; onOpen: () => void }) {
   const t = useT();
+  const left = useShiftCountdown();
   return (
     <button
       type="button"
@@ -17,8 +19,9 @@ export function DailyAuraBanner({ streak, prompt, fresh, onOpen }: { streak: num
           {fresh && <span className="h-2 w-2 rounded-full bg-magenta shadow-[0_0_8px_var(--color-magenta)]" aria-label="New today" />}
         </span>
         <span className="block truncate text-xs text-muted-foreground">
-          {fresh ? MORNING_RITUAL_TEXT : `Aura Flame ${streak} · ${prompt}`}
+          {fresh ? MORNING_RITUAL_TEXT : `🔥 ${streak} · ${prompt}`}
         </span>
+        {left !== null && <span className="block text-[11px] font-semibold text-cyan" aria-live="off">⏳ Next Aura Shift in {formatShiftCountdown(left)}</span>}
       </span>
       <span className="aura-banner-open shrink-0 rounded-full px-4 py-1.5 text-sm font-bold">{t("banner.open")}</span>
     </button>

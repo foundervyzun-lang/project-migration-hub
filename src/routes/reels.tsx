@@ -332,6 +332,7 @@ function ReelsPage() {
       />
 
       <ReelShareSheet
+        reelId={shareTarget?.id}
         open={!!shareTarget}
         link={shareTarget ? reelLink(shareTarget.id) : ""}
         userId={session?.user.id}

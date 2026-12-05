@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { SponsoredVibe, SPONSOR_EVERY, useSponsoredVibes } from "@/components/vyzun/SponsoredVibe";
 import { ArrowLeft, ImagePlus, MessageCircle, X } from "lucide-react";
 import { REACTIONS, useVyzun, type ReactionKey } from "@/lib/vyzun-store";
 import { cn } from "@/lib/utils";
@@ -58,6 +59,7 @@ function SecretsPage() {
   const [posting, setPosting] = useState(false);
   const [creating, setCreating] = useState(false);
   const vibeFeedQuery = useVibeFeed(session?.user.id);
+  const sponsors = useSponsoredVibes();
   const [activePost, setActivePost] = useState(0);
   const feedRoot = useRef<HTMLDivElement>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -152,8 +154,10 @@ function SecretsPage() {
         const video = image.blob.type.startsWith("video/");
         uploadedBucket = video ? REEL_MEDIA_BUCKET : POST_MEDIA_BUCKET;
         const ext = image.blob.type.split("/")[1]?.split(";")[0]?.replace(/[^a-z0-9]/gi, "") || "bin";
-        const path = `${session.user.id}/${id}.${ext}`;
-        if (!validateUploadPath(session.user.id, path)) throw new Error("Invalid upload path.");
+        // Anonymous media lives under anon/ with a random name, so its link never carries the uploader's id.
+        const folder = anon ? "anon" : session.user.id;
+        const path = `${folder}/${anon ? crypto.randomUUID() : id}.${ext}`;
+        if (!validateUploadPath(folder, path)) throw new Error("Invalid upload path.");
         await uploadWithProgress(uploadedBucket, path, image.blob, setUploadProgress);
         uploadedPath = path;
         const resolved = await resolvePermanentMediaUrl(uploadedBucket, path);
@@ -183,6 +187,7 @@ function SecretsPage() {
       mine: null as ReactionKey | null,
     };
     invalidateLocalCache("vibe-feed");
+    void queryClient.invalidateQueries({ queryKey: ["profile-posts"] });
     queryClient.setQueryData<InfiniteData<VibePage>>(vibeFeedKey(session.user.id), data => data ? { ...data, pages: data.pages.map((page, i) => i === 0 ? { ...page, items: [createdPost, ...page.items.filter(p => p.id !== postId)] } : page) } : { pages: [{ items: [createdPost], nextCursor: undefined }], pageParams: [null] });
     void queryClient.invalidateQueries({ queryKey: vibeFeedKey(session.user.id), refetchType: "none" });
     setDraft("");
@@ -339,8 +344,9 @@ function SecretsPage() {
             <div ref={feedRoot} className="mt-4 space-y-3">
               {vibeFeedQuery.isLoading && <p role="status">Loading posts…</p>}
               {vibeFeedQuery.isError && <Button onClick={() => void vibeFeedQuery.refetch()}>Retry loading posts</Button>}
-              {mergedFeed.map((p, index) => (
-                <article key={p.id} data-feed-index={index} className="vibe-feed-item glass-card p-4">
+              {mergedFeed.map((p, index) => (<Fragment key={p.id}>
+                {index > 0 && index % SPONSOR_EVERY === 0 && sponsors.data?.length ? <SponsoredVibe vibe={sponsors.data[(index / SPONSOR_EVERY - 1) % sponsors.data.length]!} /> : null}
+                <article data-feed-index={index} className="vibe-feed-item glass-card p-4">
                   <div className="flex items-center justify-between"><p className="text-xs text-muted-foreground">
                     {p.anonymous ? "Anonymous" : `@${p.author}`}
                   </p>{p.anonymous && <MessageSafetyMenu id={p.id} kind="feed" onBlocked={() => update(s => ({ feed: s.feed.filter(x => x.id !== p.id) }))} />}</div>
@@ -354,7 +360,7 @@ function SecretsPage() {
                     />
                   )}
                   {p.video && (videoWindow(index, activePost) !== "poster" && !creating && !image ? <PostVideo src={p.video} active={index === activePost} /> : <div className="mt-3 aspect-video bg-muted" aria-label="Video post" />)}
-                  {p.anonymous && <SuspenseReveals onPay={setPaid} />}
+                  {p.anonymous && <SuspenseReveals kind="post" targetId={p.id} onPay={setPaid} />}
                   <div className="mt-3 flex flex-wrap gap-2">
                     {REACTIONS.map((r) => (
                       <button
@@ -372,7 +378,7 @@ function SecretsPage() {
                     ))}
                   </div>
                 </article>
-              ))}
+              </Fragment>))}
               {vibeFeedQuery.isFetchingNextPage && <p role="status">Loading more posts…</p>}
               {vibeFeedQuery.isFetchNextPageError && <Button onClick={() => void vibeFeedQuery.fetchNextPage()}>Retry loading more posts</Button>}
             </div>

@@ -64,6 +64,20 @@
       "when": 1796431123269,
       "tag": "0008_apply_repo_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796431495549,
+      "tag": "0009_hints_chat_prefs_sponsored_streaks",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796431592690,
+      "tag": "0010_post_comments",
+      "breakpoints": true
     }
   ]
 }

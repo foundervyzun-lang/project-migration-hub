@@ -12,12 +12,12 @@ export function vibeFeedOptions(userId?: string) {
     staleTime: 60_000, refetchInterval: 4 * 60_000,
     getNextPageParam: (last: VibePage) => last.nextCursor,
     queryFn: async ({ pageParam }): Promise<VibePage> => {
-      let query = supabase.from("vibe_feed").select("id,author_id,body,image_url,video_url,media_path,media_bucket,is_anonymous,created_at").neq("moderation_state", "removed");
+      let query = supabase.from("vibe_feed").select("id,public_author_id,body,image_url,video_url,media_path,media_bucket,is_anonymous,created_at").neq("moderation_state", "removed");
       if (pageParam) query = query.or(cursorFilter(pageParam));
       const { data, error } = await query.order("created_at", { ascending: false }).order("id", { ascending: false }).range(0, FEED_PAGE_SIZE - 1);
       if (error) throw error;
       const rows = data ?? [];
-      const ids = [...new Set(rows.filter(row => !row.is_anonymous).map(row => row.author_id))];
+      const ids = [...new Set(rows.flatMap(row => row.public_author_id ? [row.public_author_id] : []))];
       const postIds = rows.map(row => row.id);
       const [{ data: profiles, error: profileError }, totals, mine] = await Promise.all([
         ids.length ? supabase.from("profiles").select("id,username").in("id", ids) : Promise.resolve({ data: [], error: null }),
@@ -44,7 +44,7 @@ export function vibeFeedOptions(userId?: string) {
       const items = rows.map(row => {
         const media = row.media_path && row.media_bucket ? urls.get(`${row.media_bucket}/${row.media_path}`) ?? null : null;
         return {
-          id: row.id, author: row.is_anonymous ? "anon" : authors.get(row.author_id) ?? "creator", anonymous: row.is_anonymous,
+          id: row.id, author: row.is_anonymous ? "anon" : (row.public_author_id && authors.get(row.public_author_id)) || "creator", anonymous: row.is_anonymous,
           body: row.body, image: row.image_url ? media ?? row.image_url : null, video: row.video_url ? media ?? row.video_url : null,
           createdAt: new Date(row.created_at).getTime(), reactions: counts.get(row.id) ?? { vibe: 0, curious: 0, savage: 0, lol: 0 }, mine: myReactions.get(row.id) ?? null,
         } satisfies VibePost;

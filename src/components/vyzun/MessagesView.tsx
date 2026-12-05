@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BadgeCheck, Copy, Crown, MapPin, Phone, Reply, ScanFace, Search, Send, Share2, Trash2, Video, X } from "lucide-react";
+import { Archive, BellOff, Pin, ArrowLeft, BadgeCheck, Copy, Crown, MapPin, Phone, Reply, ScanFace, Search, Send, Share2, Trash2, Video, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { ChatAvatar } from "@/components/vyzun/ChatAvatar";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,8 @@ import { prefetchChatThread } from "@/lib/prefetch";
 import { ChatComposer } from "./ChatComposer";
 import { ActionDialog } from "./ActionDialog";
 import { PaidActionSheet, type PaidAction } from "./PaidActionSheet";
+import { parseAttachment } from "@/lib/chat-attachments";
+import { AuraChatCard, ReelChatCard } from "./ChatCards";
 import { GUIDE_ANSWERS, GUIDE_STARTERS, type GuideAction } from "@/lib/vyzun-guide";
 
 const VIP_HALO: PaidAction = { title: "VIP Halo", price: "$4.99/mo", description: "A glowing VIP Halo on your Campus Map pin and profile. It appears only after a verified payment." };
@@ -38,7 +40,8 @@ type Task = typeof TASKS[number]["key"];
 const ICEBREAKERS = GUIDE_STARTERS;
 
 type ChatRow = { id: string; kind: string; last_message_at: string | null };
-type ChatMsg = { id: string; body: string | null; sender_id: string; created_at: string; reply_to?: string | null; status?: "sending" | "failed" | undefined };
+type ChatMsg = { id: string; body: string | null; attachment?: unknown; sender_id: string; created_at: string; reply_to?: string | null; status?: "sending" | "failed" | undefined };
+type ChatPref = { chat_id: string; muted: boolean; pinned_at: string | null; archived: boolean; cleared_at: string | null };
 type PeopleMap = Record<string, { id: string; username: string; avatar_url: string | null }>;
 
 function ago(ts: string | null) {
@@ -102,10 +105,33 @@ export function MessagesView({ startWith }: { startWith?: string } = {}) {
       return { chats, people, unread };
     },
   });
+  const prefsKey = ["chat-prefs", session?.user.id] as const;
+  const prefs = useQuery({ queryKey: prefsKey, enabled: !!session, staleTime: 60_000, queryFn: async () => {
+    const { data, error } = await supabase.from("chat_preferences").select("chat_id,muted,pinned_at,archived,cleared_at");
+    if (error) throw error;
+    return Object.fromEntries((data ?? []).map(p => [p.chat_id, p])) as Record<string, ChatPref>;
+  } });
+  const [showArchived, setShowArchived] = useState(false);
+  const [chatMenu, setChatMenu] = useState<string | null>(null);
+  const press = useRef<{ timer: number; fired: boolean } | null>(null);
+  /** Save one of my own chat settings; the list updates instantly and rolls back on failure. */
+  async function setPref(chatId: string, patch: Partial<Omit<ChatPref, "chat_id">>) {
+    const uid = session?.user.id;
+    if (!uid) return;
+    const before = cache.getQueryData<Record<string, ChatPref>>(prefsKey);
+    const current = before?.[chatId] ?? { chat_id: chatId, muted: false, pinned_at: null, archived: false, cleared_at: null };
+    cache.setQueryData<Record<string, ChatPref>>(prefsKey, prev => ({ ...prev, [chatId]: { ...current, ...patch } }));
+    const { error } = await supabase.from("chat_preferences").upsert({ user_id: uid, ...current, ...patch, chat_id: chatId }, { onConflict: "user_id,chat_id" });
+    if (error) { cache.setQueryData(prefsKey, before); setNotice("That change couldn't be saved. Try again."); }
+  }
+  function startPress(chatId: string) {
+    press.current = { fired: false, timer: window.setTimeout(() => { if (press.current) press.current.fired = true; navigator.vibrate?.(40); setChatMenu(chatId); }, 500) };
+  }
+  function endPress() { if (press.current) window.clearTimeout(press.current.timer); }
   const chatKey = (chatId: string | null) => ["direct-chat", session?.user.id, chatId] as const;
   const messages = useQuery({ queryKey: chatKey(active), enabled: !!session && !!active && active !== "ai", retry: 1, staleTime: Infinity,
     queryFn: async (): Promise<ChatMsg[]> => {
-      const { data, error } = await supabase.from("chat_messages").select("id,body,sender_id,created_at,reply_to").eq("chat_id", active ?? "").is("deleted_at", null).order("created_at", { ascending: false }).limit(50);
+      const { data, error } = await supabase.from("chat_messages").select("id,body,sender_id,created_at,reply_to,attachment").eq("chat_id", active ?? "").is("deleted_at", null).gt("created_at", prefs.data?.[active ?? ""]?.cleared_at ?? "1970-01-01").order("created_at", { ascending: false }).limit(50);
       if (error) throw error;
       return (data ?? []).reverse();
     },
@@ -135,7 +161,7 @@ export function MessagesView({ startWith }: { startWith?: string } = {}) {
         cache.setQueryData<ChatMsg[]>(["direct-chat", uid, row.chat_id], (prev) => {
           if (!prev) return prev;
           if (prev.some(m => m.id === row.id)) return prev.map(m => (m.id === row.id ? { ...m, status: undefined } : m));
-          return [...prev, { id: row.id, body: row.body, sender_id: row.sender_id, created_at: row.created_at, reply_to: row.reply_to ?? null }];
+          return [...prev, { id: row.id, body: row.body, attachment: row.attachment ?? null, sender_id: row.sender_id, created_at: row.created_at, reply_to: row.reply_to ?? null }];
         });
         void cache.invalidateQueries({ queryKey: ["direct-chats", uid] });
       })
@@ -213,13 +239,8 @@ export function MessagesView({ startWith }: { startWith?: string } = {}) {
     cache.removeQueries({ queryKey: chatKey(chatId) });
   }
   function onCardTap(chatId: string) {
-    const now = Date.now();
-    const last = lastCardTap.current;
-    if (last && last.id === chatId && now - last.at < 320) { lastCardTap.current = null; setConfirmDelete(chatId); return; }
-    lastCardTap.current = { id: chatId, at: now };
-    window.setTimeout(() => {
-      if (lastCardTap.current?.id === chatId && lastCardTap.current.at === now) { lastCardTap.current = null; setActive(chatId); setNotice(null); }
-    }, 320);
+    if (press.current?.fired) { press.current = null; return; }
+    setActive(chatId); setNotice(null);
   }
 
   function goTo(target: NavTarget) {
@@ -230,10 +251,19 @@ export function MessagesView({ startWith }: { startWith?: string } = {}) {
   const visibleChats = useMemo(() => {
     const query = search.trim().toLowerCase();
     const blocked = blocks.data;
-    const chats = (threads.data?.chats ?? []).filter(chat => { const id = threads.data?.people[chat.id]?.id; return !(id && blocked?.has(id)); });
+    const p = prefs.data ?? {};
+    const chats = (threads.data?.chats ?? []).filter(chat => {
+      const id = threads.data?.people[chat.id]?.id;
+      if (id && blocked?.has(id)) return false;
+      const pref = p[chat.id];
+      // A deleted chat stays gone until someone sends a new message.
+      if (pref?.cleared_at && (!chat.last_message_at || chat.last_message_at <= pref.cleared_at)) return false;
+      return !!pref?.archived === showArchived;
+    }).sort((a, b) => (p[b.id]?.pinned_at ?? "").localeCompare(p[a.id]?.pinned_at ?? ""));
     if (!query) return chats;
     return chats.filter(chat => (threads.data?.people[chat.id]?.username ?? "").toLowerCase().includes(query));
-  }, [search, threads.data, blocks.data]);
+  }, [search, threads.data, blocks.data, prefs.data, showArchived]);
+  const archivedCount = (threads.data?.chats ?? []).filter(c => prefs.data?.[c.id]?.archived).length;
 
   async function send() {
     const prompt = draft.trim();
@@ -316,12 +346,16 @@ export function MessagesView({ startWith }: { startWith?: string } = {}) {
       {threads.isLoading && <div role="status" aria-label="Loading chats" className="space-y-2">{[0, 1, 2].map(i => <span key={i} className="vz-shimmer h-16 rounded-xl" />)}</div>}
       {threads.isError && <div role="alert" className="flex items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Your chats couldn’t connect.</p><Button variant="outline" onClick={() => void threads.refetch()}>Retry</Button></div>}
       {session && threads.isSuccess && visibleChats.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">{search.trim() ? "No chats match that name." : "No active chats yet."}</p>}
+      {session && (archivedCount > 0 || showArchived) && <button type="button" onClick={() => setShowArchived(v => !v)} className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-sm text-muted-foreground"><Archive className="h-4 w-4" />{showArchived ? "← Back to chats" : `Archived (${archivedCount})`}</button>}
       {visibleChats.map((thread, i) => {
         const person = threads.data?.people[thread.id];
         const unread = threads.data?.unread[thread.id] ?? 0;
-        return <Button key={thread.id} variant="outline" onPointerDown={() => prefetchChatThread(cache, thread.id)} onClick={() => onCardTap(thread.id)} aria-label={`Chat with ${person?.username ? `@${person.username}` : "private chat"} · double-tap to delete`} className="h-auto w-full justify-start gap-3 p-3">
+        const pref = prefs.data?.[thread.id];
+        return <Button key={thread.id} variant="outline" onPointerDown={() => prefetchChatThread(cache, thread.id)} onTouchStart={() => startPress(thread.id)} onTouchEnd={endPress} onTouchMove={endPress} onContextMenu={e => { e.preventDefault(); endPress(); navigator.vibrate?.(40); setChatMenu(thread.id); }} onClick={() => onCardTap(thread.id)} aria-label={`Chat with ${person?.username ? `@${person.username}` : "private chat"} · hold for options`} className="vz-no-select h-auto w-full justify-start gap-3 p-3">
           <ChatAvatar username={person?.username} avatarUrl={person?.avatar_url} />
           <span className="min-w-0 flex-1 text-left"><span className="block truncate text-sm font-semibold">{person?.username ? `@${person.username}` : `Private chat ${i + 1}`}</span>{thread.last_message_at && <span className="block text-[11px] text-muted-foreground">Active {ago(thread.last_message_at)} ago</span>}</span>
+          {pref?.pinned_at && <Pin aria-label="Pinned" className="h-3.5 w-3.5 shrink-0 text-cyan" />}
+          {pref?.muted && <BellOff aria-label="Muted" className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
           {unread > 0 && <span aria-label={`${unread} unread`} className="bg-gradient-secret grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] font-bold text-primary-foreground">{unread > 9 ? "9+" : unread}</span>}
         </Button>;
       })}
@@ -343,10 +377,11 @@ export function MessagesView({ startWith }: { startWith?: string } = {}) {
         <div className="space-y-2" aria-live="polite">{messages.data?.map(message => {
           const mine = message.sender_id === session?.user.id;
           return <div key={message.id} className={cn("flex max-w-[90%] flex-col", mine && "ml-auto items-end")}>
-            <button type="button" onClick={() => setMenuFor(message)} onContextMenu={e => { e.preventDefault(); setMenuFor(message); }} aria-label="Message options" className={cn("vz-msg-bubble whitespace-pre-wrap rounded-2xl border border-glass-border px-4 py-2.5 text-left text-sm", mine && "vz-bubble-out rounded-br-md", message.status === "sending" && "opacity-70")}>
+            {!parseAttachment(message.attachment) && <button type="button" onClick={() => setMenuFor(message)} onContextMenu={e => { e.preventDefault(); setMenuFor(message); }} aria-label="Message options" className={cn("vz-msg-bubble whitespace-pre-wrap rounded-2xl border border-glass-border px-4 py-2.5 text-left text-sm", mine && "vz-bubble-out rounded-br-md", message.status === "sending" && "opacity-70")}>
               {message.reply_to && (() => { const q = messages.data?.find(m => m.id === message.reply_to); return <span className="mb-1 block truncate border-l-2 border-magenta pl-2 text-[11px] opacity-80">{q?.body ?? "Original message"}</span>; })()}
               {message.body ?? "Media message"}
-            </button>
+            </button>}
+            {(() => { const a = parseAttachment(message.attachment); return a?.type === "reel" ? <ReelChatCard reel={a} /> : a?.type === "aura" ? <AuraChatCard aura={a} /> : null; })()}
             {mine && message.status === "failed" ? <button onClick={() => void retry(message)} className="mt-1 text-[11px] text-destructive underline">Not sent · Tap to retry</button> : <span className="mt-0.5 text-[10px] text-muted-foreground">{message.status === "sending" ? "Sending…" : ago(message.created_at)}</span>}
           </div>;
         })}<div ref={bottom} /></div>
@@ -359,6 +394,17 @@ export function MessagesView({ startWith }: { startWith?: string } = {}) {
     {notice && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}
     <ActionDialog title={battle ? "Aura Battle" : null} description="A holographic duel needs both participants’ shared Aura Cards and consent. No opponent score or match is available yet." onClose={() => setBattle(false)}><Button asChild className="bg-gradient-vyzun"><Link to="/">Create your Aura Card</Link></Button></ActionDialog>
     <PaidActionSheet action={paid} onClose={() => setPaid(null)} />
+    {chatMenu && (() => { const pref = prefs.data?.[chatMenu]; const name = threads.data?.people[chatMenu]?.username; const close = () => setChatMenu(null); return <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]" onClick={close}>
+      <div role="menu" aria-label="Chat actions" className="vz-msg-menu w-full max-w-sm overflow-hidden rounded-3xl p-2" onClick={e => e.stopPropagation()}>
+        <p className="px-3 py-2 text-xs text-muted-foreground">{name ? `@${name}` : "Private chat"}</p>
+        {[
+          { label: pref?.muted ? "🔔 Unmute" : "🔇 Mute", run: () => void setPref(chatMenu, { muted: !pref?.muted }) },
+          { label: pref?.pinned_at ? "📌 Unpin" : "📌 Pin", run: () => void setPref(chatMenu, { pinned_at: pref?.pinned_at ? null : new Date().toISOString() }) },
+          { label: pref?.archived ? "📦 Unarchive" : "📦 Archive Chat", run: () => void setPref(chatMenu, { archived: !pref?.archived }) },
+          { label: "🗑️ Delete Chat", danger: true, run: () => { const id = chatMenu; void setPref(id, { cleared_at: new Date().toISOString(), pinned_at: null, archived: false }).then(() => cache.removeQueries({ queryKey: chatKey(id) })); } },
+        ].map(item => <button key={item.label} role="menuitem" onClick={() => { item.run(); close(); }} className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-sm font-medium active:bg-muted", item.danger && "text-destructive")}>{item.label}</button>)}
+      </div>
+    </div>; })()}
     {menuFor && <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]" onClick={() => setMenuFor(null)}>
       <div role="menu" aria-label="Message actions" className="vz-msg-menu w-full max-w-sm overflow-hidden rounded-3xl p-2" onClick={e => e.stopPropagation()}>
         <p className="line-clamp-2 px-3 py-2 text-xs text-muted-foreground">{menuFor.body}</p>

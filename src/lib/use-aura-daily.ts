@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import {
   activeStreakCount,
   localDayKey,
@@ -27,9 +29,30 @@ export function useLocalDay() {
   return day;
 }
 
-/** Device-local streak + "opened today" state for the daily Aura ritual. */
-export function useAuraDaily(username: string) {
+/** Live "time until the next Aura shift"; ticks every 30 seconds. Null before mount. */
+export function useShiftCountdown() {
+  const [ms, setMs] = useState<number | null>(null);
+  useEffect(() => {
+    const tick = () => setMs(msUntilNextLocalMidnight(new Date()));
+    tick();
+    const id = window.setInterval(tick, 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return ms;
+}
+
+/**
+ * Daily Aura ritual. The 🔥 streak grows once per local day when the person scans,
+ * answers the Campus Mood prompt or shares. Signed in, the streak is saved to the account.
+ */
+export function useAuraDaily(username: string, userId?: string) {
   const day = useLocalDay();
+  const cache = useQueryClient();
+  const server = useQuery({ queryKey: ["aura-streak", userId], enabled: !!userId, staleTime: 5 * 60_000, queryFn: async () => {
+    const { data, error } = await supabase.from("aura_streaks").select("streak,last_day").eq("user_id", userId ?? "").maybeSingle();
+    if (error) throw error;
+    return data ? ({ count: data.streak, lastShareDay: data.last_day ?? "" } satisfies AuraStreak) : null;
+  } });
   const [streak, setStreak] = useState<AuraStreak | null>(null);
   const [openedDay, setOpenedDay] = useState<string | null>(null);
   const streakKey = `vyzun.aura-streak.${username}`;
@@ -45,12 +68,13 @@ export function useAuraDaily(username: string) {
 
   const recordShare = useCallback(() => {
     if (!day) return;
+    if (userId) void supabase.rpc("bump_aura_streak", { _day: day }).then(() => cache.invalidateQueries({ queryKey: ["aura-streak", userId] }));
     setStreak((prev) => {
       const next = recordAuraShare(prev, day);
       try { localStorage.setItem(streakKey, JSON.stringify(next)); } catch { /* optional */ }
       return next;
     });
-  }, [day, streakKey]);
+  }, [day, streakKey, userId, cache]);
 
   const markOpened = useCallback(() => {
     if (!day) return;
@@ -60,8 +84,8 @@ export function useAuraDaily(username: string) {
 
   return {
     day,
-    streakCount: day ? activeStreakCount(streak, day) : 0,
-    sharedToday: !!day && streak?.lastShareDay === day,
+    streakCount: day ? activeStreakCount(userId && server.data !== undefined ? server.data : streak, day) : 0,
+    sharedToday: !!day && (userId && server.data !== undefined ? server.data : streak)?.lastShareDay === day,
     openedToday: !!day && openedDay === day,
     recordShare,
     markOpened,

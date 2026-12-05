@@ -10,3 +10,14 @@
 - [ ] Full scanner-result verification: interface checked, but a real portrait scan was not exercised.
 - [ ] Bank-grade certification and immediate withdrawal of previously issued media links: not established; short-lived signed links reduce exposure but do not revoke existing links immediately.
 - [ ] Consent-based Aura Battle matchmaking: not implemented; existing Battle control explains consent requirements instead of creating a match.
+# Secrets, chat & monetization upgrade (Dec 2026)
+- [x] Anonymous authors hidden server-side; anonymous media uploaded under anon/ paths.
+- [x] Hint tiers 1–3 with permanent per-viewer unlocks; free 15-second reward video unlock.
+- [ ] Paid hint unlocks ($0.99/$2.99/$9.99): waiting — owner chose not to connect payments yet.
+- [ ] Real ad-network rewarded video: no ad network connected; reward player shows sponsored vibes or a VYZUN promo.
+- [x] Profile Posts grid with full view, vibes and comments.
+- [x] Reel and Aura Challenge cards in 1:1 chat.
+- [x] Long-press chat actions: delete, mute, pin, archive.
+- [x] Search history saves only full searches/tapped results; Trending shows real first frames + play counts.
+- [x] Daily aura title/palette shift, countdown, account-saved 🔥 streak, Campus Mood answer, send challenge to DM.
+- [x] Sponsored vibes in feed (every 6th post) from admin-managed sponsored_vibes rows.
