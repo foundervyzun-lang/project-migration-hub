@@ -670,6 +670,7 @@
 .rv-avatar { padding: 2px; border-radius: 30%; background: var(--rv-ring); box-shadow: 0 0 16px -3px var(--rv-cyan), 0 0 22px -8px var(--rv-magenta); }
 .rv-avatar-inner { display: grid; width: 100%; height: 100%; place-items: center; overflow: hidden; border-radius: 28%; background: var(--rv-bg); }
 .rv-vibe { color: oklch(0.99 0 0); background: linear-gradient(100deg, var(--rv-blue), var(--rv-violet) 55%, var(--rv-magenta)); box-shadow: 0 0 18px -3px color-mix(in oklab, var(--rv-magenta) 75%, transparent), inset 0 1px 0 oklch(1 0 0 / 30%); transition: filter 160ms ease, transform 160ms ease; }
+.rv-vibe[aria-pressed="true"] { background-image: var(--gradient-vyzun); color: var(--primary-foreground); box-shadow: var(--glow-cyan), var(--glow-neon); }
 .rv-vibe:hover { filter: brightness(1.12); }
 .rv-vibe:active { transform: scale(0.95); }
 .rv-text { text-shadow: 0 2px 8px var(--rv-shadow); overflow-wrap: anywhere; }

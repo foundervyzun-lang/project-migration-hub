@@ -2,9 +2,10 @@ import { memo, useEffect, useRef, useState, type PointerEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { SafetyMenu } from "./SafetyMenu";
 import { Link } from "@tanstack/react-router";
-import { BadgeCheck, Disc3, Flame, Heart, MessageCircle, MoreHorizontal, Pause, Play, Send, ShoppingBag, Swords, UserRound, Volume2, VolumeX } from "lucide-react";
+import { BadgeCheck, Disc3, Flame, Heart, MessageCircle, MoreHorizontal, Pause, Play, Send, ShoppingBag, Swords, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useVibeState } from "@/lib/social";
 import { useVyzunSession } from "@/hooks/use-vyzun-session";
 import { useT } from "@/lib/vyzun-store";
@@ -333,7 +334,12 @@ export const ReelSlide = memo(function ReelSlide({ reel, liked, likeCount, comme
 
       <div className="absolute inset-x-0 bottom-24 z-10 space-y-2 pl-4 pr-16">
         <div className="flex min-w-0 items-center gap-2.5">
-          <Link to="/profile" search={{ u: reel.creator?.username }} onPointerDown={() => prefetchProfile(queryClient, reel.creator?.username)} aria-label={`Open @${reel.creator?.username ?? "creator"}'s profile`} className="rv-avatar h-11 w-11 shrink-0 active:scale-95"><span className="rv-avatar-inner">{avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : <UserRound className="size-6" />}</span></Link>
+          <Link to="/profile" search={{ u: reel.creator?.username }} onPointerDown={() => prefetchProfile(queryClient, reel.creator?.username)} aria-label={`Open @${reel.creator?.username ?? "creator"}'s profile`} className="rv-avatar h-11 w-11 shrink-0 active:scale-95">
+            <Avatar className="rv-avatar-inner">
+              <AvatarImage src={avatar ?? undefined} alt={`@${reel.creator?.username ?? "creator"}`} className="object-cover" />
+              <AvatarFallback className="rounded-none bg-gradient-vyzun text-base font-bold text-primary-foreground">{(reel.creator?.username ?? (isOwn ? profile?.username : undefined) ?? "creator").replace(/^@/, "").charAt(0).toUpperCase()}</AvatarFallback>
+            </Avatar>
+          </Link>
           <Link to="/profile" search={{ u: reel.creator?.username }} onPointerDown={() => prefetchProfile(queryClient, reel.creator?.username)} className="rv-text flex min-w-0 items-center gap-1 text-sm font-bold">
             <span className="truncate">@{reel.creator?.username ?? "creator"}</span>
             {reel.creator?.is_verified && <BadgeCheck className="h-4 w-4 shrink-0 text-cyan" />}
