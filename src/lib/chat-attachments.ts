@@ -22,3 +22,17 @@ export function parseAttachment(raw: unknown): ChatAttachment | null {
   }
   return null;
 }
+
+/** Attachment-aware text for menus, replies and copy; never exposes a signed media URL. */
+export function chatMessageText(message: { body: string | null; attachment?: unknown }): string {
+  const attachment = parseAttachment(message.attachment);
+  if (attachment?.type === "reel") return `Reel by @${attachment.creator_username}${attachment.caption ? ` · ${attachment.caption}` : ""}`;
+  if (attachment?.type === "aura") return `${attachment.title} · ${attachment.score}% Aura`;
+  return message.body ?? "Media message";
+}
+
+export function chatMessageShareText(message: { body: string | null; attachment?: unknown }, origin: string): string {
+  const attachment = parseAttachment(message.attachment);
+  const text = chatMessageText(message);
+  return attachment?.type === "reel" ? `${text}\n${new URL(`/reels?reel=${attachment.reel_id}`, origin).href}` : text;
+}

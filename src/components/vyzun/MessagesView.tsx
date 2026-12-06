@@ -18,8 +18,9 @@ import { prefetchChatThread } from "@/lib/prefetch";
 import { ChatComposer } from "./ChatComposer";
 import { ActionDialog } from "./ActionDialog";
 import { PaidActionSheet, type PaidAction } from "./PaidActionSheet";
-import { parseAttachment } from "@/lib/chat-attachments";
+import { chatMessageText, chatMessageShareText, parseAttachment } from "@/lib/chat-attachments";
 import { AuraChatCard, ReelChatCard } from "./ChatCards";
+import { MessageActionTrigger } from "./MessageActionTrigger";
 import { GUIDE_ANSWERS, GUIDE_STARTERS, type GuideAction } from "@/lib/vyzun-guide";
 
 const VIP_HALO: PaidAction = { title: "VIP Halo", price: "$4.99/mo", description: "A glowing VIP Halo on your Campus Map pin and profile. It appears only after a verified payment." };
@@ -377,16 +378,16 @@ export function MessagesView({ startWith }: { startWith?: string } = {}) {
         <div className="space-y-2" aria-live="polite">{messages.data?.map(message => {
           const mine = message.sender_id === session?.user.id;
           return <div key={message.id} className={cn("flex max-w-[90%] flex-col", mine && "ml-auto items-end")}>
-            {!parseAttachment(message.attachment) && <button type="button" onClick={() => setMenuFor(message)} onContextMenu={e => { e.preventDefault(); setMenuFor(message); }} aria-label="Message options" className={cn("vz-msg-bubble whitespace-pre-wrap rounded-2xl border border-glass-border px-4 py-2.5 text-left text-sm", mine && "vz-bubble-out rounded-br-md", message.status === "sending" && "opacity-70")}>
-              {message.reply_to && (() => { const q = messages.data?.find(m => m.id === message.reply_to); return <span className="mb-1 block truncate border-l-2 border-magenta pl-2 text-[11px] opacity-80">{q?.body ?? "Original message"}</span>; })()}
+            {!parseAttachment(message.attachment) && <MessageActionTrigger onActions={() => setMenuFor(message)} className={cn("vz-msg-bubble block whitespace-pre-wrap rounded-2xl border border-glass-border px-4 py-2.5 text-left text-sm", mine && "vz-bubble-out rounded-br-md", message.status === "sending" && "opacity-70")}>
+              {message.reply_to && (() => { const q = messages.data?.find(m => m.id === message.reply_to); return <span className="mb-1 block truncate border-l-2 border-magenta pl-2 text-[11px] opacity-80">{q ? chatMessageText(q) : "Original message"}</span>; })()}
               {message.body ?? "Media message"}
-            </button>}
-            {(() => { const a = parseAttachment(message.attachment); return a?.type === "reel" ? <ReelChatCard reel={a} /> : a?.type === "aura" ? <AuraChatCard aura={a} /> : null; })()}
+            </MessageActionTrigger>}
+            {(() => { const a = parseAttachment(message.attachment); return a?.type === "reel" ? <ReelChatCard reel={a} onActions={() => setMenuFor(message)} /> : a?.type === "aura" ? <AuraChatCard aura={a} /> : null; })()}
             {mine && message.status === "failed" ? <button onClick={() => void retry(message)} className="mt-1 text-[11px] text-destructive underline">Not sent · Tap to retry</button> : <span className="mt-0.5 text-[10px] text-muted-foreground">{message.status === "sending" ? "Sending…" : ago(message.created_at)}</span>}
           </div>;
         })}<div ref={bottom} /></div>
         <div className="vz-composer-dock">
-        {replyTo && <div className="vz-mini-capsule mb-1 flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs"><Reply className="h-3.5 w-3.5 shrink-0 text-magenta" /><span className="min-w-0 flex-1 truncate">Replying to: {replyTo.body}</span><button aria-label="Cancel reply" onClick={() => setReplyTo(null)}><X className="h-4 w-4" /></button></div>}
+        {replyTo && <div className="vz-mini-capsule mb-1 flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs"><Reply className="h-3.5 w-3.5 shrink-0 text-magenta" /><span className="min-w-0 flex-1 truncate">Replying to: {chatMessageText(replyTo)}</span><button aria-label="Cancel reply" onClick={() => setReplyTo(null)}><X className="h-4 w-4" /></button></div>}
         <ChatComposer onSend={sendChat} onBattle={() => setBattle(true)} onLoot={() => setPaid({ title: "Secret Loot Box", price: "$1.99", description: "Self-destructing secrets require encrypted delivery, recipient consent and 24-hour expiry. Reward odds must be disclosed before any verified purchase. Delivery is not activated." })} />
         </div>
       </>}
@@ -407,13 +408,13 @@ export function MessagesView({ startWith }: { startWith?: string } = {}) {
     </div>; })()}
     {menuFor && <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]" onClick={() => setMenuFor(null)}>
       <div role="menu" aria-label="Message actions" className="vz-msg-menu w-full max-w-sm overflow-hidden rounded-3xl p-2" onClick={e => e.stopPropagation()}>
-        <p className="line-clamp-2 px-3 py-2 text-xs text-muted-foreground">{menuFor.body}</p>
+        <p className="line-clamp-2 px-3 py-2 text-xs text-muted-foreground">{chatMessageText(menuFor)}</p>
         {[
           ...(menuFor.sender_id === session?.user.id ? [{ label: "Unsend", icon: Trash2, danger: true, run: () => void unsend(menuFor) }] : []),
-          { label: "Copy Text", icon: Copy, run: () => void copyText(menuFor.body ?? "") },
+          { label: "Copy Text", icon: Copy, run: () => void copyText(chatMessageText(menuFor)) },
           { label: "Reply", icon: Reply, run: () => setReplyTo(menuFor) },
-          { label: "Share Message", icon: Share2, run: () => void shareText(menuFor.body ?? "") },
-        ].map(({ label, icon: Icon, run, ...rest }) => <button key={label} role="menuitem" onClick={() => { run(); setMenuFor(null); }} className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-sm font-medium active:bg-muted", "danger" in rest && "text-destructive")}><Icon className="h-4 w-4" />{label}</button>)}
+          { label: "Share Message", icon: Share2, run: () => void shareText(chatMessageShareText(menuFor, window.location.origin)) },
+        ].map(({ label, icon: Icon, run, ...rest }) => <Button variant="ghost" key={label} role="menuitem" onClick={() => { run(); setMenuFor(null); }} className={cn("h-auto w-full justify-start gap-3 rounded-2xl px-3 py-3 text-sm font-medium active:bg-muted", "danger" in rest && "text-destructive")}><Icon className="h-4 w-4" />{label}</Button>)}
       </div>
     </div>}
     <ActionDialog title={confirmDelete ? "Delete this chat?" : null} description="The conversation is removed from your Messages. Clearing also unsends every message you sent in it." onClose={() => setConfirmDelete(null)}>

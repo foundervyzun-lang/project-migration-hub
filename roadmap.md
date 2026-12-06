@@ -17,6 +17,7 @@
 - [ ] Real ad-network rewarded video: no ad network connected; reward player shows sponsored vibes or a VYZUN promo.
 - [x] Profile Posts grid with full view, vibes and comments.
 - [x] Reel and Aura Challenge cards in 1:1 chat.
+- [ ] Give sent Reels the text-message action menu, with working copy/share/reply/unsend and separate Play; verify in a signed-in chat.
 - [x] Long-press chat actions: delete, mute, pin, archive.
 - [x] Search history saves only full searches/tapped results; Trending shows real first frames + play counts.
 - [x] Daily aura title/palette shift, countdown, account-saved 🔥 streak, Campus Mood answer, send challenge to DM.

@@ -43,3 +43,4 @@ use the editor.
 - Hint unlocks are written only by server-side SQL (`claim_rewarded_ad`, future payment webhooks) into `unlocked_hints`; `reveal_hints` returns only unlocked tier fields. Why: unlocks must not be forgeable on the device.
 - In-app content shared to DMs uses `chat_messages.attachment` JSON parsed with `parseAttachment`, never raw URLs in `body`. Why: safe, playable cards and expiring media links are re-signed on render.
 - Per-person chat state (mute/pin/archive/delete) lives in `chat_preferences`; delete sets `cleared_at` instead of leaving the chat. Why: others keep the chat and new messages can still arrive.
+- Text messages and Reel attachments use MessageActionTrigger for tap/500ms-hold/context-menu actions; Reel playback has a separate link. Why: attachment actions stay consistent without hijacking Play.
