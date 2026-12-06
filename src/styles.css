@@ -860,7 +860,7 @@ body:has(.studio-shell) nav[aria-label="Primary"], body:has(.vz-chat-thread) nav
 .vz-crop-host .reactEasyCrop_Image { will-change: transform; }
 /* Utility blur is also disabled on feeds, sticky headers and scrolling sheets. */
 [class*="backdrop-blur"] { backdrop-filter: none; }
-.rv-vibe[aria-pressed="true"] { background: linear-gradient(100deg, var(--vz-brand-purple), var(--vz-brand-pink)); box-shadow: var(--glow-brand); }
+.rv-vibe[aria-pressed="true"] { background-image: var(--gradient-vyzun); color: var(--primary-foreground); box-shadow: var(--glow-cyan), var(--glow-neon); }
 .rv-vinyl-spin { animation: rv-vinyl-spin 5s linear infinite; will-change: transform; }
 @keyframes rv-vinyl-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .vz-pop, .rv-pill:active, .rv-pill[aria-pressed="true"], .rv-vinyl-spin { animation: none; } }
