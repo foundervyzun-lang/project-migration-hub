@@ -44,4 +44,3 @@ use the editor.
 - In-app content shared to DMs uses `chat_messages.attachment` JSON parsed with `parseAttachment`, never raw URLs in `body`. Why: safe, playable cards and expiring media links are re-signed on render.
 - Per-person chat state (mute/pin/archive/delete) lives in `chat_preferences`; delete sets `cleared_at` instead of leaving the chat. Why: others keep the chat and new messages can still arrive.
 - Text messages and Reel attachments use MessageActionTrigger for tap/500ms-hold/context-menu actions; Reel playback has a separate link. Why: attachment actions stay consistent without hijacking Play.
-- Shared canvas, glass surfaces, fields and search capsules use the app/surface/capsule CSS tokens and vz-* classes; headers and bottom navigation sample the viewport-anchored canvas. Why: screens stay visually continuous without per-page color overrides or scrolling blur costs.

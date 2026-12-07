@@ -640,7 +640,7 @@ export function SettingsSheet({ open, onClose, onOpenPrime, onOpenCreator }: Pro
               <p className="flex items-center gap-2 text-sm">
                 <Languages className="h-4 w-4 text-cyan" /> {t("settings.language")}
               </p>
-              <div className="vz-search-capsule mt-2">
+              <div className="mt-2 flex items-center gap-2 rounded-xl border border-glass-border px-3 py-2">
                 <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
                 <input
                   value={query}

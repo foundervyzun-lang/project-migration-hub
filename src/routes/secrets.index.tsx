@@ -214,7 +214,7 @@ function SecretsPage() {
 
   return (
       <div className="pb-28">
-      <header className="vz-page-header sticky top-0 z-30 px-5 py-4">
+      <header className="sticky top-0 z-30 bg-background/75 px-5 py-4">
         <div className="flex items-center justify-between">
           <h1 className="font-display text-2xl font-bold tracking-tight">
             <span aria-hidden>👻 </span>SECRETS
@@ -223,7 +223,7 @@ function SecretsPage() {
           <Link to="/messages" aria-label="Open messages" className="bg-gradient-vyzun grid h-11 w-11 place-items-center rounded-xl text-primary-foreground shadow-[var(--glow-neon)]"><MessageCircle className="h-5 w-5" /></Link>
           </div>
         </div>
-        <div className="vz-glass-surface mt-4 grid grid-cols-3 gap-1 p-1">
+        <div className="mt-4 grid grid-cols-3 gap-1 rounded-2xl border border-glass-border bg-background/40 p-1">
           {(
             [
               ["inbox", "Anonymous Inbox"],

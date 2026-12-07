@@ -108,7 +108,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#07090d" },
+      { name: "theme-color", content: "#0b0b1a" },
     ],
     links: [
       {
@@ -185,11 +185,11 @@ function VyzunShell({ children }: { children: ReactNode }) {
   if (!state.onboarded) return <Onboarding />;
 
   return (
-    <div className="vz-app-shell">
+    <>
       {children}
       <BottomNav />
       <LiveNotifications uid={session?.user.id} />
       <Toaster position="top-center" />
-    </div>
+    </>
   );
 }
