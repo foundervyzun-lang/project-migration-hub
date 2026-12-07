@@ -38,10 +38,10 @@ export function ChatComposer({ onBattle, onLoot, onSend }: { onBattle: () => voi
       next.start(); setRecording(true);
     } catch { setNotice("Microphone access was denied. Your draft is still here."); }
   }
-  return <div className="sticky bottom-0 space-y-2 bg-background pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
+  return <div className="vz-composer-surface sticky bottom-0 space-y-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
     {media && <div className="relative rounded-lg border border-cyan/30 p-3"><p className="mb-2 truncate text-xs text-muted-foreground">Private preview · {media.name}</p>{media.type.startsWith("image/") ? <img src={media.url} alt="Attachment preview" className="max-h-52 w-full object-contain" /> : media.type.startsWith("video/") ? <video src={media.url} controls className="max-h-52 w-full" /> : <audio src={media.url} controls className="w-full" />}<Button variant="ghost" size="icon" aria-label="Remove attachment" onClick={() => setMedia(null)}><Trash2 /></Button></div>}
     {recording && <div role="status" className="flex h-12 items-center justify-center gap-1" aria-label="Recording voice note">{Array.from({ length: 18 }, (_, i) => <span key={i} className="voice-wave h-6 w-1 rounded-full bg-cyan" />)}</div>}
-    {picker && <div className="flex flex-wrap gap-2 rounded-lg border border-glass-border p-2">{["✨", "🔥", "💜", "😂", "👀", "🫶", "🎉", "💎"].map(emoji => <Button variant="ghost" size="icon" key={emoji} onClick={() => setDraft(text => text + emoji)}>{emoji}</Button>)}<Button variant="outline" size="sm" onClick={() => setNotice("A licensed GIF catalogue is not connected yet. You can attach your own GIF.")}>GIF</Button></div>}
+    {picker && <div className="vz-glass-surface flex flex-wrap gap-2 p-2">{["✨", "🔥", "💜", "😂", "👀", "🫶", "🎉", "💎"].map(emoji => <Button variant="ghost" size="icon" key={emoji} onClick={() => setDraft(text => text + emoji)}>{emoji}</Button>)}<Button variant="outline" size="sm" onClick={() => setNotice("A licensed GIF catalogue is not connected yet. You can attach your own GIF.")}>GIF</Button></div>}
     {tray && <div className="vz-tray flex justify-around rounded-2xl p-2" role="menu" aria-label="Attach">{[
       { label: "Camera", icon: Camera, action: () => camera.current?.click() },
       { label: "Gallery", icon: ImagePlus, action: () => upload.current?.click() },

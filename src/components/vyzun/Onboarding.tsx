@@ -208,7 +208,7 @@ export function Onboarding() {
         {step === "language" && (
           <section className="anim-rise">
             <h1 className="text-2xl font-semibold">{t("onboarding.chooseLanguage")}</h1>
-            <div className="glass-card mt-4 flex items-center gap-2 px-4 py-3">
+            <div className="vz-search-capsule mt-4">
               <Search className="h-4 w-4 text-muted-foreground" />
               <input
                 value={query}

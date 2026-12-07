@@ -220,7 +220,7 @@ function ProfilePage() {
       </header>
 
       <main className="mx-auto mt-6 max-w-lg px-5">
-        {isSelf && <section className="mb-5 border-y border-glass-border py-3">
+        {isSelf && <section className="mb-5 py-3">
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold"><Crown className="h-5 w-5 text-gold" />{tr("profile.trophies")}</h2>
           <div className="mt-3 grid grid-cols-3 gap-2.5" role="list" aria-label="Trophy badges">
             {[{ name: "Virtual Crown", price: "$49", icon: Crown }, { name: "Private Jet", price: "$199", icon: Plane }, { name: "Diamond Aura", price: "$499", icon: Gem }].map(({ name, price, icon: Icon }) => (

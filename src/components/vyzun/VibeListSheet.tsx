@@ -72,7 +72,7 @@ export function VibeListSheet({ userId, username, kind, myId, onClose, onKind }:
             </button>
           ))}
         </div>
-        <label className="mt-3 flex items-center gap-2 rounded-full border border-glass-border px-4 py-2.5">
+        <label className="vz-search-capsule mt-3">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search" aria-label="Search people" maxLength={30} className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
         </label>

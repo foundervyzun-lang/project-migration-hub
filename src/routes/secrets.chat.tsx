@@ -29,7 +29,7 @@ function SecretChatPage() {
   const { state, update } = useVyzun();
   return (
     <div className="pb-28">
-      <header className="sticky top-0 z-30 flex items-center gap-3 bg-background/75 px-5 py-4">
+      <header className="vz-page-header sticky top-0 z-30 flex items-center gap-3 px-5 py-4">
         <Link to="/secrets" aria-label="Back to Secrets" className="tap active:tap-active">
           <ArrowLeft className="h-5 w-5" />
         </Link>
@@ -46,7 +46,7 @@ function SecretChatPage() {
           </p>
           <div className="mt-4 space-y-3">
             {state.secrets.map((m) => (
-              <div key={m.id} className="rounded-2xl border border-glass-border p-3.5">
+              <div key={m.id} className="vz-glass-surface p-3.5">
                 <p className="text-sm">{m.body}</p>
                 <p className="mt-1.5 text-xs text-muted-foreground">Hint: {m.hint}</p>
                 {m.reply && <p className="mt-2 text-sm text-gradient">↳ {m.reply}</p>}

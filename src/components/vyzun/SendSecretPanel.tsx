@@ -89,7 +89,7 @@ export function SendSecretPanel({ username, initialTo = "" }: { username: string
       <div className="glass-card p-4">
         <h2 className="font-semibold">Send a Secret Message</h2>
         <div className="relative">
-        <label className="mt-3 flex items-center gap-2 rounded-xl border border-glass-border px-3 py-2.5">
+        <label className="vz-search-capsule mt-3">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <input
             value={to}
