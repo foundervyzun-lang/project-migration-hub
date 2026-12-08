@@ -81,7 +81,7 @@
   --glass-border: oklch(0.9 0.08 300 / 20%);
 
   /* Shared page/chrome plane and translucent controls. */
-  --app-background: linear-gradient(165deg, color-mix(in oklab, var(--background) 94%, var(--vz-cyan)) 0%, var(--background) 45%, color-mix(in oklab, var(--background) 91%, var(--vz-violet)) 100%);
+  --app-background: linear-gradient(90deg, color-mix(in oklab, var(--background) 94%, var(--vz-cyan)) 0%, var(--background) 45%, color-mix(in oklab, var(--background) 91%, var(--vz-violet)) 100%);
   --surface-glass: color-mix(in oklab, var(--background) 74%, transparent);
   --surface-edge: color-mix(in oklab, var(--vz-cyan) 22%, var(--glass-border));
   --surface-glow: inset 0 1px 0 var(--glass-border), 0 6px 24px -14px color-mix(in oklab, var(--vz-violet) 50%, transparent);
@@ -535,7 +535,9 @@
   color: var(--foreground);
 }
 .aura-overlay {
-  background: radial-gradient(80% 50% at 50% 0%, color-mix(in oklab, var(--aura-violet) 22%, transparent), transparent 70%), var(--aura-void);
+  background: var(--app-background);
+  background-size: 100vw 100dvh;
+  background-attachment: fixed;
 }
 
 @property --aura-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
@@ -765,8 +767,8 @@
  * ------------------------------------------------------------------ */
 :root { --studio-white: oklch(0.99 0.004 280); --studio-muted: var(--rv-muted); }
 .studio-shell { background: var(--app-background); background-attachment: fixed; background-size: 100vw 100dvh; color: var(--rv-fg); }
-.studio-top { padding-top: max(12px, env(safe-area-inset-top)); background: linear-gradient(color-mix(in oklab, var(--rv-bg) 75%, transparent), transparent); }
-.studio-bottom { background: rgba(15, 10, 30, 0.92); border-top: 1px solid var(--rv-glass-edge); transform: translate3d(0, 0, 0); }
+.studio-top { padding-top: max(12px, env(safe-area-inset-top)); background: transparent; }
+.studio-bottom { background: transparent; border-top: 0; transform: translate3d(0, 0, 0); }
 .studio-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9999px; background: rgba(15, 10, 30, 0.88); border: 1px solid var(--rv-glass-edge); color: var(--rv-fg); transition: transform 150ms ease, filter 150ms ease; }
 .studio-icon svg { width: 20px; height: 20px; }
 .studio-icon:active { transform: scale(0.92); }
