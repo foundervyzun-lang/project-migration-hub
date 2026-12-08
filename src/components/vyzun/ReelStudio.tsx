@@ -507,7 +507,7 @@ function MusicPicker({ music, setMusic, total }: { music: MusicChoice; setMusic:
         </div>
       ) : (
         <>
-          <label className="studio-panel flex items-center gap-2 rounded-full px-3 py-2">
+          <label className="neon-search flex items-center gap-2 px-3 py-2">
             {searching ? <Loader2 className="h-4 w-4 shrink-0 animate-spin text-cyan" /> : <Search className="h-4 w-4 shrink-0" />}
             <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search any song, artist, Bollywood, Pop…" aria-label="Search songs or artists" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
           </label>

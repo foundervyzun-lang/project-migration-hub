@@ -15,5 +15,5 @@ export const Route = createFileRoute("/messages")({
 });
 function MessagesPage() {
   const { to } = Route.useSearch();
-  return <div className="vz-messages min-h-dvh pb-28"><header className="vz-messages-header sticky top-0 z-30 flex items-center gap-3 bg-background px-5 py-4"><Link to="/secrets" aria-label="Back to Secrets"><ArrowLeft className="h-5 w-5" /></Link><h1 className="font-display text-xl font-semibold">Messages</h1></header><main className="mx-auto max-w-lg px-5 py-4"><MessagesView key={to ?? "all"} {...(to ? { startWith: to } : {})} /></main></div>;
+  return <div className="vz-messages min-h-dvh pb-28"><header className="app-chrome vz-messages-header sticky top-0 z-30 flex items-center gap-3 px-5 py-4"><Link to="/secrets" aria-label="Back to Secrets"><ArrowLeft className="h-5 w-5" /></Link><h1 className="font-display text-xl font-semibold">Messages</h1></header><main className="mx-auto max-w-lg px-5 py-4"><MessagesView key={to ?? "all"} {...(to ? { startWith: to } : {})} /></main></div>;
 }

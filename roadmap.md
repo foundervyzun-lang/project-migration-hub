@@ -1,4 +1,5 @@
 # VYZUN production repair
+- [x] Unified dark-cyber background, matching headers/navigation, neon capsule searches and shared glass message/card/input surfaces; checked seven screens on mobile/desktop with no horizontal overflow or runtime errors, and nine regression tests passed.
 - [x] Ten-item cursor pages and item-seven prefetch for Reels and Vibe Feed; verified twelve photo posts across two pages.
 - [x] Raw direct uploads, post photo/video rendering, enforced upload limits; verified consecutive Reel publishing and desktop/mobile video posts.
 - [x] Three-slot playback, bounded feed work, no scrolling backdrop blur; verified playable H.264 Reels and explicit incompatible-video errors.

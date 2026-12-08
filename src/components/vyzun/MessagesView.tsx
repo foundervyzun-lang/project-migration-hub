@@ -339,8 +339,8 @@ export function MessagesView({ startWith }: { startWith?: string } = {}) {
         </div>
       </button>
       <div className="flex flex-wrap gap-2" aria-label="Icebreaker prompts">{ICEBREAKERS.map(prompt => <button key={prompt} onClick={() => openAI(prompt)} className="rounded-full border border-glass-border px-3 py-1.5 text-xs tap active:tap-active hover:border-cyan/60">{prompt}</button>)}</div>
-      <label className="flex items-center gap-2 rounded-xl border border-glass-border px-3 py-2.5">
-        <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <label className="neon-search flex items-center gap-2 px-4 py-2.5">
+        <Search className="h-4 w-4 shrink-0 text-cyan" />
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search chats" aria-label="Search chats" maxLength={30} className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
       </label>
       {!session && <div className="flex items-center justify-between gap-3 rounded-xl border border-glass-border p-3"><p className="text-sm text-muted-foreground">Sign in to start private 1:1 chats.</p><Button size="sm" className="bg-gradient-secret shrink-0" onClick={signIn}>Sign in to chat</Button></div>}
@@ -352,7 +352,7 @@ export function MessagesView({ startWith }: { startWith?: string } = {}) {
         const person = threads.data?.people[thread.id];
         const unread = threads.data?.unread[thread.id] ?? 0;
         const pref = prefs.data?.[thread.id];
-        return <Button key={thread.id} variant="outline" onPointerDown={() => prefetchChatThread(cache, thread.id)} onTouchStart={() => startPress(thread.id)} onTouchEnd={endPress} onTouchMove={endPress} onContextMenu={e => { e.preventDefault(); endPress(); navigator.vibrate?.(40); setChatMenu(thread.id); }} onClick={() => onCardTap(thread.id)} aria-label={`Chat with ${person?.username ? `@${person.username}` : "private chat"} · hold for options`} className="vz-no-select h-auto w-full justify-start gap-3 p-3">
+        return <Button key={thread.id} variant="outline" onPointerDown={() => prefetchChatThread(cache, thread.id)} onTouchStart={() => startPress(thread.id)} onTouchEnd={endPress} onTouchMove={endPress} onContextMenu={e => { e.preventDefault(); endPress(); navigator.vibrate?.(40); setChatMenu(thread.id); }} onClick={() => onCardTap(thread.id)} aria-label={`Chat with ${person?.username ? `@${person.username}` : "private chat"} · hold for options`} className="glass-surface vz-no-select h-auto w-full justify-start gap-3 rounded-2xl p-3">
           <ChatAvatar username={person?.username} avatarUrl={person?.avatar_url} />
           <span className="min-w-0 flex-1 text-left"><span className="block truncate text-sm font-semibold">{person?.username ? `@${person.username}` : `Private chat ${i + 1}`}</span>{thread.last_message_at && <span className="block text-[11px] text-muted-foreground">Active {ago(thread.last_message_at)} ago</span>}</span>
           {pref?.pinned_at && <Pin aria-label="Pinned" className="h-3.5 w-3.5 shrink-0 text-cyan" />}

@@ -80,6 +80,15 @@
   --glass: oklch(0.99 0.01 280 / 6%);
   --glass-border: oklch(0.9 0.08 300 / 20%);
 
+  /* Shared page/chrome plane and translucent controls. */
+  --app-background: linear-gradient(165deg, color-mix(in oklab, var(--background) 94%, var(--vz-cyan)) 0%, var(--background) 45%, color-mix(in oklab, var(--background) 91%, var(--vz-violet)) 100%);
+  --surface-glass: color-mix(in oklab, var(--background) 74%, transparent);
+  --surface-edge: color-mix(in oklab, var(--vz-cyan) 22%, var(--glass-border));
+  --surface-glow: inset 0 1px 0 var(--glass-border), 0 6px 24px -14px color-mix(in oklab, var(--vz-violet) 50%, transparent);
+  --search-surface: color-mix(in oklab, var(--background) 90%, var(--vz-violet));
+  --search-edge: linear-gradient(115deg, color-mix(in oklab, var(--vz-cyan) 70%, transparent), color-mix(in oklab, var(--vz-violet) 65%, transparent));
+  --search-glow: 0 0 16px -7px var(--vz-cyan), 0 0 20px -10px var(--vz-violet);
+
   --gradient-vyzun: linear-gradient(
     120deg,
     var(--vz-cyan) 0%,
@@ -147,9 +156,8 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    background-image:
-      radial-gradient(60% 40% at 12% 0%, oklch(0.79 0.16 203 / 12%), transparent 70%),
-      radial-gradient(50% 40% at 92% 8%, oklch(0.7 0.28 330 / 12%), transparent 70%);
+    background-image: var(--app-background);
+    background-size: 100vw 100dvh;
     background-attachment: fixed;
   }
 
@@ -234,10 +242,36 @@
 
 @utility glass-card {
   background-image: var(--gradient-surface);
-  background-color: rgba(15, 10, 30, 0.88);
-  border: 1px solid var(--glass-border);
+  background-color: var(--surface-glass);
+  border: 1px solid var(--surface-edge);
   border-radius: var(--radius-xl);
-  box-shadow: var(--glow-neon);
+  box-shadow: var(--surface-glow);
+}
+
+@utility app-chrome {
+  background-color: var(--background);
+  background-image: var(--app-background);
+  background-size: 100vw 100dvh;
+  background-attachment: fixed;
+  border: 0;
+  box-shadow: none;
+}
+
+@utility glass-surface {
+  background-color: var(--surface-glass);
+  background-image: var(--gradient-surface);
+  border: 1px solid var(--surface-edge);
+  box-shadow: var(--surface-glow);
+}
+
+@utility neon-search {
+  min-height: 46px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(var(--search-surface), var(--search-surface)) padding-box, var(--search-edge) border-box;
+  box-shadow: var(--search-glow);
+  transition: box-shadow 180ms ease;
+  &:focus-within { box-shadow: var(--search-glow), 0 0 0 2px var(--glass-border); }
 }
 
 @utility neon-ring {
@@ -630,10 +664,10 @@
   --rv-shadow: oklch(0.4 0.08 290 / 22%);
 }
 
-.rv-stage { background: var(--rv-bg); color: var(--rv-fg); }
+.rv-stage { background: transparent; color: var(--rv-fg); }
 .rv-beams { display: none; }
 @keyframes rv-beam-drift { to { transform: translate3d(3%, -2%, 0) scale(1.04); } }
-.rv-topbar { padding-top: max(10px, env(safe-area-inset-top)); background: linear-gradient(color-mix(in oklab, var(--rv-bg) 70%, transparent), transparent); }
+.rv-topbar { padding-top: max(10px, env(safe-area-inset-top)); background: transparent; }
 .rv-ring-btn {
   border: 2px solid transparent; border-radius: 9999px;
   background: linear-gradient(var(--rv-bg), var(--rv-bg)) padding-box, var(--rv-ring) border-box;
@@ -692,8 +726,7 @@
 @keyframes rv-pause-flash { 0% { opacity: 0; transform: scale(.8); } 30% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
 
 /* 60fps GPU-composited bottom navigation (zero backdrop-filter blur) */
-.nav-glass { border-radius: 0; background: rgba(15, 10, 30, 0.92); border-top: 1px solid var(--glass-border); box-shadow: 0 -10px 30px -18px oklch(0.55 0.25 300 / 45%); transform: translate3d(0, 0, 0); }
-.theme-light .nav-glass { background: oklch(0.98 0.008 290 / 95%); }
+.nav-glass { border-radius: 0; background-color: var(--background); background-image: var(--app-background); background-size: 100vw 100dvh; background-attachment: fixed; border: 0; box-shadow: none; }
 .nav-active-tile { border: 2px solid transparent; background: linear-gradient(var(--background), var(--background)) padding-box, var(--rv-ring) border-box; box-shadow: 0 0 16px -2px color-mix(in oklab, var(--rv-magenta) 70%, transparent), 0 0 18px -6px var(--rv-cyan); }
 .nav-underline { height: 3px; border-radius: 9999px; background: var(--rv-line); box-shadow: 0 0 8px var(--rv-magenta); }
 
@@ -731,7 +764,7 @@
  * Reel Creator Studio — follows Dark Neon / Light Glass via rv tokens
  * ------------------------------------------------------------------ */
 :root { --studio-white: oklch(0.99 0.004 280); --studio-muted: var(--rv-muted); }
-.studio-shell { background: var(--rv-bg); color: var(--rv-fg); }
+.studio-shell { background: var(--app-background); background-attachment: fixed; background-size: 100vw 100dvh; color: var(--rv-fg); }
 .studio-top { padding-top: max(12px, env(safe-area-inset-top)); background: linear-gradient(color-mix(in oklab, var(--rv-bg) 75%, transparent), transparent); }
 .studio-bottom { background: rgba(15, 10, 30, 0.92); border-top: 1px solid var(--rv-glass-edge); transform: translate3d(0, 0, 0); }
 .studio-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9999px; background: rgba(15, 10, 30, 0.88); border: 1px solid var(--rv-glass-edge); color: var(--rv-fg); transition: transform 150ms ease, filter 150ms ease; }
@@ -811,12 +844,12 @@
 .vz-avatar-ring { padding: 2px; border-radius: 9999px; background: var(--gradient-brand); }
 
 /* Chat bubbles */
-.vz-bubble-out { background-image: var(--gradient-brand); color: oklch(1 0 0); border: 0; box-shadow: var(--glow-brand); }
+.vz-bubble-out { background: linear-gradient(125deg, color-mix(in oklab, var(--vz-cyan) 12%, var(--surface-glass)), color-mix(in oklab, var(--vz-violet) 22%, var(--surface-glass))); color: var(--foreground); border: 1px solid var(--surface-edge); box-shadow: var(--surface-glow); }
 .vz-typing span { display: inline-block; width: 6px; height: 6px; margin: 0 2px; border-radius: 9999px; background: var(--gradient-brand); animation: vz-dot 900ms infinite ease-in-out; }
 .vz-typing span:nth-child(2) { animation-delay: 150ms; }
 .vz-typing span:nth-child(3) { animation-delay: 300ms; }
 @keyframes vz-dot { 0%, 80%, 100% { opacity: .35; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
-.vz-capsule { background: color-mix(in oklab, var(--background) 70%, var(--vz-brand-purple) 8%); border: 1px solid color-mix(in oklab, var(--vz-brand-pink) 30%, transparent); }
+.vz-capsule { background: linear-gradient(var(--search-surface), var(--search-surface)) padding-box, var(--search-edge) border-box; border: 1px solid transparent; box-shadow: var(--search-glow); }
 .vz-tray { background: color-mix(in oklab, var(--background) 85%, var(--vz-brand-purple) 10%); border: 1px solid color-mix(in oklab, var(--vz-brand-pink) 25%, transparent); animation: vz-tray-in 160ms ease-out; }
 @keyframes vz-tray-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .vz-pop { animation: vz-bloom 260ms cubic-bezier(.34,1.56,.64,1); }
@@ -830,11 +863,11 @@ body:has(.studio-shell) nav[aria-label="Primary"], body:has(.vz-chat-thread) nav
 /* Inside an open chat the page-level "Messages" bar is redundant */
 .vz-messages:has(.vz-chat-thread) .vz-messages-header { display: none; }
 .vz-messages:has(.vz-chat-thread) { padding-bottom: 0; }
-.vz-chat-thread .vz-sticky-head { position: sticky; top: 0; z-index: 20; background: var(--background); padding-block: .5rem; }
+.vz-chat-thread .vz-sticky-head { position: sticky; top: 0; z-index: 20; background: var(--app-background); background-size: 100vw 100dvh; background-attachment: fixed; padding-block: .5rem; }
 
 /* ===== 60fps GPU-composited surfaces (zero backdrop-filter blur anywhere) ===== */
-.theme-light .glass-card { background-color: color-mix(in oklab, var(--background) 92%, var(--vz-brand-purple) 4%); }
-.rv-audio, .rv-tabs { background: rgba(15, 10, 30, 0.88); transform: translate3d(0, 0, 0); }
+.theme-light .glass-card { background-color: var(--surface-glass); }
+.rv-audio, .rv-tabs { background: var(--surface-glass); border-color: var(--surface-edge); box-shadow: var(--surface-glow); transform: translate3d(0, 0, 0); }
 .rv-slide-gpu, .rv-stage main > section { contain: layout paint; transform: translate3d(0, 0, 0); }
 .rv-buffer-pulse {
   background: linear-gradient(110deg, transparent 25%, rgba(168, 85, 247, 0.18) 50%, transparent 75%);
@@ -847,8 +880,8 @@ body:has(.studio-shell) nav[aria-label="Primary"], body:has(.vz-chat-thread) nav
 @keyframes vz-shimmer { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .vz-shimmer { animation: none; } }
 /* Chat: compact aura/unmask capsule, action menu, fixed composer */
-.vz-mini-capsule { background: color-mix(in oklab, var(--background) 78%, var(--vz-brand-purple) 12%); border: 1px solid color-mix(in oklab, var(--vz-brand-pink) 35%, transparent); }
-.vz-msg-menu { background: color-mix(in oklab, var(--background) 86%, var(--vz-brand-purple) 12%); border: 1px solid color-mix(in oklab, var(--vz-brand-pink) 40%, transparent); box-shadow: var(--glow-brand); animation: vz-tray-in 140ms ease-out; }
+.vz-mini-capsule { background: var(--surface-glass); border: 1px solid var(--surface-edge); box-shadow: var(--surface-glow); }
+.vz-msg-menu { background: var(--popover); border: 1px solid var(--surface-edge); box-shadow: var(--search-glow); animation: vz-tray-in 140ms ease-out; }
 .vz-chat-thread { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 .vz-chat-thread .vz-composer-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; margin-inline: auto; max-width: 32rem; padding-inline: 1.25rem; }
 .vz-msg-bubble { -webkit-touch-callout: none; user-select: none; }
@@ -866,6 +899,16 @@ body:has(.studio-shell) nav[aria-label="Primary"], body:has(.vz-chat-thread) nav
 @media (prefers-reduced-motion: reduce) { .vz-pop, .rv-pill:active, .rv-pill[aria-pressed="true"], .rv-vinyl-spin { animation: none; } }
 
 .vibe-feed-item { content-visibility: auto; contain-intrinsic-size: auto 400px; }
+
+/* Native text fields share the same glass surface; embedded capsule inputs remain clear. */
+.vyzun-app textarea, .vyzun-app input:is([type="text"], [type="email"], [type="password"], [type="tel"]):not([class*="bg-transparent"]) {
+  background: var(--surface-glass);
+  border-color: var(--surface-edge);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--surface-glow);
+}
+.vz-msg-bubble:not(.vz-bubble-out) { background: var(--surface-glass); border-color: var(--surface-edge); box-shadow: var(--surface-glow); }
+.vyzun-app .vz-fullscreen:not(.rv-stage):not(.studio-shell) { background: var(--app-background); background-attachment: fixed; background-size: 100vw 100dvh; }
 
 /* Chat rows open an action sheet on long-press; block the browser's text-selection callout. */
 @utility vz-no-select {

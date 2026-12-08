@@ -185,11 +185,11 @@ function VyzunShell({ children }: { children: ReactNode }) {
   if (!state.onboarded) return <Onboarding />;
 
   return (
-    <>
+    <div className="vyzun-app min-h-dvh">
       {children}
       <BottomNav />
       <LiveNotifications uid={session?.user.id} />
       <Toaster position="top-center" />
-    </>
+    </div>
   );
 }

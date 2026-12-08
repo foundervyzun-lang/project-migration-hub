@@ -85,10 +85,10 @@ function SearchPage() {
 
   return (
     <div className="mx-auto min-h-screen max-w-lg px-4 pb-28 pt-[max(12px,env(safe-area-inset-top))]">
-      <header className="sticky top-0 z-20 flex items-center gap-2 bg-background py-3">
+      <header className="app-chrome sticky top-0 z-20 flex items-center gap-2 py-3">
         <BackButton />
-        <label className="flex flex-1 items-center gap-2 rounded-full border border-glass-border px-4 py-2.5">
-          <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+        <label className="neon-search flex min-w-0 flex-1 items-center gap-2 px-4 py-2.5">
+          <Search className="h-4 w-4 shrink-0 text-cyan" />
           <input autoFocus enterKeyHint="search" onKeyDown={e => { if (e.key === "Enter") remember(q); }} value={q} onChange={e => setQ(e.target.value)} placeholder="Search people, Reels, #tags" aria-label="Search" maxLength={40} className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
         </label>
       </header>
@@ -99,7 +99,7 @@ function SearchPage() {
           {!d && results.isFetching && Array.from({ length: 4 }).map((_, i) => <div key={i} className="vz-shimmer h-14 rounded-xl" />)}
           {d && !d.people.length && !d.reels.length && !d.posts.length && <p className="py-10 text-center text-sm text-muted-foreground">No results for “{term}”.</p>}
           {!!d?.people.length && <section aria-label="Accounts" className="border-b border-glass-border pb-3"><h2 className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Accounts</h2>{d.people.map(p => (
-            <div key={p.id} className="flex min-w-0 items-center gap-3 py-3">
+            <div key={p.id} className="glass-surface my-2 flex min-w-0 items-center gap-3 rounded-xl px-3 py-3">
               <Link to="/profile" search={{ u: p.username }} onClick={() => remember({ label: p.display_name || p.username, username: p.username, avatar: p.avatar_url })} className="flex min-w-0 flex-1 items-center gap-3">
                 <span className="vz-dp-ring shrink-0"><ChatAvatar username={p.username} avatarUrl={p.avatar_url} className="h-11 w-11 rounded-full border-background" /></span>
                 <span className="min-w-0 flex-1"><span className="flex items-center gap-1 truncate text-sm font-bold"><span className="truncate">{p.display_name}</span>{p.is_verified && <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-cyan" />}</span><span className="block truncate text-xs text-muted-foreground">@{p.username}</span></span>
@@ -126,7 +126,7 @@ function SearchPage() {
             {trending.data?.reels.map(r => (
               <Link key={r.id} to="/reels" search={{ reel: r.id }} aria-label={r.caption || "Open Reel"} className="relative aspect-[9/16] overflow-hidden bg-muted">
                 <ReelFrame thumb={r.thumb} video={r.video} />
-                <span className="absolute bottom-1 left-1 flex items-center gap-0.5 text-[11px] font-semibold text-white drop-shadow"><Play className="h-3 w-3 fill-current" />{formatViews(r.views)}</span>
+                <span className="absolute bottom-1 left-1 flex items-center gap-0.5 text-[11px] font-semibold text-primary-foreground drop-shadow"><Play className="h-3 w-3 fill-current" />{formatViews(r.views)}</span>
               </Link>
             ))}
           </div>
