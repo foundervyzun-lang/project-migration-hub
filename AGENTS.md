@@ -44,4 +44,4 @@ use the editor.
 - In-app content shared to DMs uses `chat_messages.attachment` JSON parsed with `parseAttachment`, never raw URLs in `body`. Why: safe, playable cards and expiring media links are re-signed on render.
 - Per-person chat state (mute/pin/archive/delete) lives in `chat_preferences`; delete sets `cleared_at` instead of leaving the chat. Why: others keep the chat and new messages can still arrive.
 - Text messages and Reel attachments use MessageActionTrigger for tap/500ms-hold/context-menu actions; Reel playback has a separate link. Why: attachment actions stay consistent without hijacking Play.
-- Page headers and bottom navigation reuse the body's viewport-fixed background through app-chrome; searches and surfaces use neon-search/glass-surface tokens. Why: shared primitives prevent page-specific color strips while preserving clear video playback.
+- Page headers, bottom navigation and full-screen backdrops reuse the body's viewport-fixed --app-background through app-chrome or equivalent; searches and surfaces use neon-search/glass-surface tokens. Why: a single page plane prevents page-specific color strips while preserving clear video playback.

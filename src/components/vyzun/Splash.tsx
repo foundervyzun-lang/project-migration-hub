@@ -24,7 +24,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
   }, [onDone]);
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-background px-8">
+    <div className="app-chrome fixed inset-0 z-[60] flex flex-col items-center justify-center px-8">
       <Logo assembling className="h-32 w-32" />
       <div className="mt-10 h-9">
         {step >= 1 && <Wordmark className="anim-rise text-4xl" />}
