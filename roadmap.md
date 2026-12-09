@@ -1,4 +1,5 @@
 # VYZUN production repair
+- [x] Obsidian-violet ambient background, luminous glass cards and unified brand controls in Dark Neon and Light Glass; checked onboarding, seven main screens, open chat and desktop layouts in both themes without changing functionality or text.
 - [x] Unified dark-cyber background, matching headers/navigation, neon capsule searches and shared glass message/card/input surfaces; checked seven screens on mobile/desktop with no horizontal overflow or runtime errors, and nine regression tests passed.
 - [x] Ten-item cursor pages and item-seven prefetch for Reels and Vibe Feed; verified twelve photo posts across two pages.
 - [x] Raw direct uploads, post photo/video rendering, enforced upload limits; verified consecutive Reel publishing and desktop/mobile video posts.
