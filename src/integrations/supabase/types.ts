@@ -1880,16 +1880,25 @@ export type Database = {
           contact_discovery: boolean
           content_languages: string[]
           created_at: string
+          crush_matcher: boolean
           currency_display: string | null
           data_saver: boolean
           email_enabled: boolean
           extras: NonNullable<Json>
           font_scale: number
+          haptics: boolean
           in_app_enabled: boolean
           muted_words: string[]
           neon_intensity: number
           personalization: boolean
+          push_brand_invitations: boolean
+          push_calls: boolean
+          push_creator_earnings: boolean
+          push_direct_messages: boolean
           push_enabled: boolean
+          push_secret_replies: boolean
+          push_secrets: boolean
+          push_vibes: boolean
           quiet_hours_end: number | null
           quiet_hours_start: number | null
           read_receipts: boolean
@@ -1902,6 +1911,7 @@ export type Database = {
           theme: string
           translation_language: string | null
           typing_indicators: boolean
+          ui_sounds: boolean
           updated_at: string
           user_id: string
           video_quality: string
@@ -1920,16 +1930,25 @@ export type Database = {
           contact_discovery?: boolean
           content_languages?: string[]
           created_at?: string
+          crush_matcher?: boolean
           currency_display?: string | null
           data_saver?: boolean
           email_enabled?: boolean
           extras?: NonNullable<Json>
           font_scale?: number
+          haptics?: boolean
           in_app_enabled?: boolean
           muted_words?: string[]
           neon_intensity?: number
           personalization?: boolean
+          push_brand_invitations?: boolean
+          push_calls?: boolean
+          push_creator_earnings?: boolean
+          push_direct_messages?: boolean
           push_enabled?: boolean
+          push_secret_replies?: boolean
+          push_secrets?: boolean
+          push_vibes?: boolean
           quiet_hours_end?: number | null
           quiet_hours_start?: number | null
           read_receipts?: boolean
@@ -1942,6 +1961,7 @@ export type Database = {
           theme?: string
           translation_language?: string | null
           typing_indicators?: boolean
+          ui_sounds?: boolean
           updated_at?: string
           user_id: string
           video_quality?: string
@@ -1959,16 +1979,25 @@ export type Database = {
           contact_discovery?: boolean
           content_languages?: string[]
           created_at?: string
+          crush_matcher?: boolean
           currency_display?: string | null
           data_saver?: boolean
           email_enabled?: boolean
           extras?: NonNullable<Json>
           font_scale?: number
+          haptics?: boolean
           in_app_enabled?: boolean
           muted_words?: string[]
           neon_intensity?: number
           personalization?: boolean
+          push_brand_invitations?: boolean
+          push_calls?: boolean
+          push_creator_earnings?: boolean
+          push_direct_messages?: boolean
           push_enabled?: boolean
+          push_secret_replies?: boolean
+          push_secrets?: boolean
+          push_vibes?: boolean
           quiet_hours_end?: number | null
           quiet_hours_start?: number | null
           read_receipts?: boolean
@@ -1981,6 +2010,7 @@ export type Database = {
           theme?: string
           translation_language?: string | null
           typing_indicators?: boolean
+          ui_sounds?: boolean
           updated_at?: string
           user_id?: string
           video_quality?: string

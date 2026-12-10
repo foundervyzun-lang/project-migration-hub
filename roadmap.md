@@ -1,4 +1,5 @@
 # VYZUN production repair
+- [ ] Make Light Glass genuinely light across the app and Settings, with dark readable text; verify immediate Dark Neon switching and reload persistence.
 - [ ] Settings and monetization polish: opaque sheets/modals; immediate toggle/selector feedback; USD-only pricing and $0.00 revenue metrics; global payout wording.
 - [ ] Full in-app Privacy, Terms and Community Safety sheets.
 - [ ] Working support report, invite, verification request, password, 2FA, sessions, data export, logout, device reset and account deletion flows.

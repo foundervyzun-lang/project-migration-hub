@@ -100,6 +100,9 @@
   --search-surface: color-mix(in oklab, var(--card) 72%, transparent);
   --search-edge: linear-gradient(115deg, color-mix(in oklab, var(--vz-cyan) 68%, transparent), color-mix(in oklab, var(--vz-violet) 68%, transparent), color-mix(in oklab, var(--vz-magenta) 48%, transparent));
   --search-glow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 12%, transparent), 0 0 20px -8px var(--vz-cyan), 0 12px 28px -16px var(--vz-violet);
+  --modal-background: oklch(0.17 0.04 280);
+  --modal-backdrop: oklch(0.045 0.025 280 / 94%);
+  --gradient-modal: linear-gradient(155deg, color-mix(in oklab, var(--vz-violet) 10%, var(--modal-background)), var(--modal-background) 56%, color-mix(in oklab, var(--vz-magenta) 5%, var(--modal-background)));
 
   --gradient-vyzun: linear-gradient(
     120deg,
@@ -132,30 +135,44 @@
 }
 
 .theme-light {
-  /* Light Glass keeps the obsidian canvas, but lifts its frosted surfaces. */
-  --background: oklch(0.135 0.04 282);
-  --foreground: oklch(0.99 0.006 280);
-  --card: oklch(0.28 0.035 280);
-  --card-foreground: oklch(0.99 0.006 280);
-  --popover: oklch(0.23 0.04 280);
-  --popover-foreground: oklch(0.99 0.006 280);
-  --primary: oklch(0.62 0.22 298);
+  color-scheme: light;
+  /* Genuine Light Glass: pale frosted surfaces and dark, readable type. */
+  --background: oklch(0.965 0.018 285);
+  --foreground: oklch(0.23 0.04 280);
+  --card: oklch(0.995 0.004 285);
+  --card-foreground: oklch(0.23 0.04 280);
+  --popover: oklch(0.975 0.014 285);
+  --popover-foreground: oklch(0.23 0.04 280);
+  --primary: oklch(0.55 0.23 295);
   --primary-foreground: oklch(0.99 0.005 280);
-  --secondary: oklch(0.3 0.035 280);
-  --secondary-foreground: oklch(0.99 0.006 280);
-  --muted: oklch(0.28 0.03 280);
-  --muted-foreground: oklch(0.8 0.03 280);
-  --accent: oklch(0.88 0.15 199);
-  --accent-foreground: oklch(0.14 0.03 275);
-  --border: oklch(0.9 0.055 290 / 30%);
-  --input: oklch(0.9 0.055 290 / 34%);
-  --ring: oklch(0.7 0.18 298);
-  --glass: oklch(0.99 0.01 280 / 12%);
-  --glass-border: oklch(0.91 0.055 290 / 36%);
-  --ambient-cyan: color-mix(in oklab, var(--vz-cyan) 13%, transparent);
-  --ambient-violet: color-mix(in oklab, var(--vz-violet) 21%, transparent);
+  --secondary: oklch(0.925 0.025 285);
+  --secondary-foreground: oklch(0.27 0.04 280);
+  --muted: oklch(0.925 0.02 285);
+  --muted-foreground: oklch(0.46 0.045 280);
+  --accent: oklch(0.72 0.13 205);
+  --accent-foreground: oklch(0.2 0.035 275);
+  --border: oklch(0.52 0.08 295 / 22%);
+  --input: oklch(0.52 0.08 295 / 27%);
+  --ring: oklch(0.56 0.2 295);
+  --glass: oklch(1 0 0 / 48%);
+  --glass-border: oklch(0.5 0.08 295 / 25%);
+  --ambient-cyan: color-mix(in oklab, var(--vz-cyan) 24%, transparent);
+  --ambient-violet: color-mix(in oklab, var(--vz-violet) 13%, transparent);
   --ambient-pink: color-mix(in oklab, var(--vz-magenta) 15%, transparent);
-  --glow-neon: 0 0 0 1px var(--glass-border), 0 18px 44px -18px color-mix(in oklab, var(--vz-violet) 58%, transparent);
+  --app-background:
+    radial-gradient(ellipse 90% 44% at 0% 0%, var(--ambient-cyan), transparent 72%),
+    radial-gradient(ellipse 90% 48% at 100% 12%, var(--ambient-pink), transparent 74%),
+    radial-gradient(ellipse 100% 50% at 50% 100%, var(--ambient-violet), transparent 76%),
+    linear-gradient(100deg, oklch(0.94 0.035 225), var(--background) 48%, oklch(0.94 0.035 315));
+  --surface-glass: color-mix(in oklab, var(--card) 78%, transparent);
+  --surface-edge: color-mix(in oklab, var(--vz-violet) 16%, var(--glass-border));
+  --surface-glow:
+    inset 0 1px 0 oklch(1 0 0 / 80%),
+    0 16px 32px -22px color-mix(in oklab, var(--foreground) 40%, transparent),
+    0 10px 26px -16px color-mix(in oklab, var(--vz-violet) 30%, transparent);
+  --modal-background: oklch(0.975 0.014 285);
+  --modal-backdrop: oklch(0.25 0.04 280 / 48%);
+  --glow-neon: 0 0 0 1px var(--glass-border), 0 16px 36px -20px color-mix(in oklab, var(--vz-violet) 38%, transparent);
 }
 
 @layer base {
@@ -260,6 +277,18 @@
 @utility glass-card {
   background-image: var(--gradient-surface);
   background-color: var(--surface-glass);
+  border: 1px solid var(--surface-edge);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--surface-glow);
+}
+
+@utility modal-backdrop {
+  background-color: var(--modal-backdrop);
+}
+
+@utility modal-panel {
+  background-color: var(--modal-background);
+  background-image: var(--gradient-modal);
   border: 1px solid var(--surface-edge);
   border-radius: var(--radius-xl);
   box-shadow: var(--surface-glow);
@@ -674,13 +703,13 @@
   --rv-line: linear-gradient(90deg, var(--rv-cyan), var(--rv-violet), var(--rv-magenta));
 }
 .theme-light {
-  --rv-bg: oklch(0.135 0.04 282);
-  --rv-fg: oklch(0.99 0.004 280);
-  --rv-muted: oklch(0.86 0.025 282);
-  --rv-glass: oklch(0.32 0.035 280 / 72%);
-  --rv-glass-edge: oklch(0.98 0.02 285 / 30%);
-  --rv-beam-strength: 34%;
-  --rv-shadow: oklch(0.05 0.03 285 / 70%);
+  --rv-bg: oklch(0.965 0.018 285);
+  --rv-fg: oklch(0.23 0.04 280);
+  --rv-muted: oklch(0.46 0.045 280);
+  --rv-glass: oklch(1 0 0 / 68%);
+  --rv-glass-edge: oklch(0.5 0.08 295 / 25%);
+  --rv-beam-strength: 24%;
+  --rv-shadow: oklch(0.4 0.08 290 / 22%);
 }
 
 .rv-stage { background: transparent; color: var(--rv-fg); }

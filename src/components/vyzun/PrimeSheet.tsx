@@ -3,6 +3,7 @@ import { BadgeCheck, Crown, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { PaidActionSheet } from "./PaidActionSheet";
+import { PLATINUM_CREATOR_MONTHLY_USD, PLATINUM_MONTHLY_USD, formatUsd } from "@/lib/currency";
 
 /**
  * VYZUN Prime + Prime Creator. Pricing is configurable from Admin.
@@ -10,8 +11,8 @@ import { PaidActionSheet } from "./PaidActionSheet";
  * and subscription state must be verified server-side.
  */
 const PLANS = [
-  { id: "platinum", tier: "Platinum", label: "$19.99 / month", note: "Cancel anytime" },
-  { id: "platinum-creator", tier: "Platinum Creator", label: "$49.99 / month", note: "Creator benefits" },
+  { id: "platinum", tier: "Platinum", label: `${formatUsd(PLATINUM_MONTHLY_USD)} / month`, note: "Cancel anytime" },
+  { id: "platinum-creator", tier: "Platinum Creator", label: `${formatUsd(PLATINUM_CREATOR_MONTHLY_USD)} / month`, note: "Creator benefits" },
 ];
 
 const PRIME_BENEFITS = [

@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { X } from "lucide-react";
 import { getCreatorSummary } from "@/lib/vyzun-account.functions";
 import { useVyzunSession } from "@/hooks/use-vyzun-session";
+import { formatUsd } from "@/lib/currency";
 
 /**
  * Real-money creator accounting — never a virtual wallet.
@@ -31,14 +32,6 @@ export function CreatorDashboardSheet({ open, onClose }: { open: boolean; onClos
   });
 
   if (!open) return null;
-
-  const currency = data?.currency ?? "INR";
-  const money = (n: number) =>
-    new Intl.NumberFormat(undefined, {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 0,
-    }).format(n);
 
   const totals = data?.totals ?? { total: 0, thisMonth: 0, pending: 0, available: 0, paid: 0 };
 
@@ -77,7 +70,7 @@ export function CreatorDashboardSheet({ open, onClose }: { open: boolean; onClos
                 {isLoading && isAuthenticated ? (
                   <span className="inline-block h-5 w-20 animate-pulse rounded bg-muted" />
                 ) : (
-                  !isAuthenticated || isError || !data ? "—" : money(s.value)
+                  !isAuthenticated || isError ? "—" : formatUsd(s.value)
                 )}
               </p>
               <p className="text-xs text-muted-foreground">{s.label}</p>
@@ -93,7 +86,7 @@ export function CreatorDashboardSheet({ open, onClose }: { open: boolean; onClos
               className="flex items-center justify-between rounded-xl border border-glass-border px-3 py-2 text-sm"
             >
               <span>{label}</span>
-              <span className="text-muted-foreground">{data && !isError ? money(data.bySource?.[key] ?? 0) : "—"}</span>
+              <span className="text-muted-foreground">{data && !isError ? formatUsd(data.bySource?.[key] ?? 0) : "—"}</span>
             </li>
           ))}
         </ul>
@@ -107,11 +100,7 @@ export function CreatorDashboardSheet({ open, onClose }: { open: boolean; onClos
                 className="flex items-center justify-between rounded-xl border border-glass-border px-3 py-2 text-sm"
               >
                 <span>
-                  {new Intl.NumberFormat(undefined, {
-                    style: "currency",
-                    currency: p.currency,
-                    maximumFractionDigits: 0,
-                  }).format(Number(p.amount))}
+                  {formatUsd(Number(p.amount))}
                 </span>
                 <span className="text-xs uppercase tracking-wide text-muted-foreground">{p.state}</span>
               </li>
@@ -132,7 +121,7 @@ export function CreatorDashboardSheet({ open, onClose }: { open: boolean; onClos
           </p>
           <p className="mt-2">
             Withdrawals open once you meet the configured eligibility rules and payout threshold, and
-            a compliant payout provider (UPI / bank transfer) is connected for your country. Earnings
+            a compliant payout provider (Stripe / bank transfer via ACH or Wire) is connected for your country. Earnings
             stay pending until fraud checks complete. VYZUN never guarantees creator income.
           </p>
           <button

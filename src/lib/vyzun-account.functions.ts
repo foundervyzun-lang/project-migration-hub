@@ -74,7 +74,17 @@ export const savePreferences = createServerFn({ method: "POST" })
         who_can_send_secrets: z.enum(["everyone", "vibers", "nobody"]).optional(),
         searchable: z.boolean().optional(),
         read_receipts: z.boolean().optional(),
+        crush_matcher: z.boolean().optional(),
+        haptics: z.boolean().optional(),
+        ui_sounds: z.boolean().optional(),
         push_enabled: z.boolean().optional(),
+        push_vibes: z.boolean().optional(),
+        push_secrets: z.boolean().optional(),
+        push_secret_replies: z.boolean().optional(),
+        push_direct_messages: z.boolean().optional(),
+        push_calls: z.boolean().optional(),
+        push_brand_invitations: z.boolean().optional(),
+        push_creator_earnings: z.boolean().optional(),
       })
       .parse(input),
   )
@@ -93,7 +103,17 @@ export const savePreferences = createServerFn({ method: "POST" })
         : {}),
       ...(data.searchable !== undefined ? { searchable: data.searchable } : {}),
       ...(data.read_receipts !== undefined ? { read_receipts: data.read_receipts } : {}),
+      ...(data.crush_matcher !== undefined ? { crush_matcher: data.crush_matcher } : {}),
+      ...(data.haptics !== undefined ? { haptics: data.haptics } : {}),
+      ...(data.ui_sounds !== undefined ? { ui_sounds: data.ui_sounds } : {}),
       ...(data.push_enabled !== undefined ? { push_enabled: data.push_enabled } : {}),
+      ...(data.push_vibes !== undefined ? { push_vibes: data.push_vibes } : {}),
+      ...(data.push_secrets !== undefined ? { push_secrets: data.push_secrets } : {}),
+      ...(data.push_secret_replies !== undefined ? { push_secret_replies: data.push_secret_replies } : {}),
+      ...(data.push_direct_messages !== undefined ? { push_direct_messages: data.push_direct_messages } : {}),
+      ...(data.push_calls !== undefined ? { push_calls: data.push_calls } : {}),
+      ...(data.push_brand_invitations !== undefined ? { push_brand_invitations: data.push_brand_invitations } : {}),
+      ...(data.push_creator_earnings !== undefined ? { push_creator_earnings: data.push_creator_earnings } : {}),
     };
     if (Object.keys(patch).length === 0) return { ok: true };
     const { error } = await context.supabase
@@ -140,7 +160,7 @@ export const getCreatorSummary = createServerFn({ method: "GET" })
     for (const r of rows) bySource[r.source] = (bySource[r.source] ?? 0) + Number(r.net_amount ?? 0);
 
     return {
-      currency: creator?.payout_currency ?? rows[0]?.currency ?? null,
+      currency: "USD",
       monetizationEnabled: creator?.is_monetization_enabled ?? false,
       eligibilityState: creator?.eligibility_state ?? "not_applied",
       payoutMethodState: creator?.payout_method_state ?? "not_configured",

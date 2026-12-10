@@ -263,6 +263,7 @@ export function VyzunProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle("theme-light", state.theme === "light-glass");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", state.theme === "light-glass" ? "#f3f0fb" : "#0b0918");
   }, [state.theme]);
 
   useEffect(() => {
