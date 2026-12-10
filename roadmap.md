@@ -1,4 +1,9 @@
 # VYZUN production repair
+- [ ] Settings and monetization polish: opaque sheets/modals; immediate toggle/selector feedback; USD-only pricing and $0.00 revenue metrics; global payout wording.
+- [ ] Full in-app Privacy, Terms and Community Safety sheets.
+- [ ] Working support report, invite, verification request, password, 2FA, sessions, data export, logout, device reset and account deletion flows.
+- [ ] Empty, cleanly editable Secret hint fields without dummy values.
+- [ ] Verify Settings, legal, support and account flows end-to-end and run regression tests.
 - [x] Obsidian-violet ambient background, luminous glass cards and unified brand controls in Dark Neon and Light Glass; checked onboarding, seven main screens, open chat and desktop layouts in both themes without changing functionality or text.
 - [x] Unified dark-cyber background, matching headers/navigation, neon capsule searches and shared glass message/card/input surfaces; checked seven screens on mobile/desktop with no horizontal overflow or runtime errors, and nine regression tests passed.
 - [x] Ten-item cursor pages and item-seven prefetch for Reels and Vibe Feed; verified twelve photo posts across two pages.
